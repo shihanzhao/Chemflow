@@ -1,0 +1,11 @@
+{
+  "version": "0.1.1",
+  "url": "https://pypi.org/project/BRSAScore/0.1.1/",
+  "wheel_sha256": "8b292b58f61e7bae5a27d8b5159de70856cf71f0177ed261e76956b15820b667",
+  "files": {
+    "BRSAScore/BRSAScore.py": "9674f3c49c0885180a4f68bfe8b8d5edd208d37117a72c32730ea1538c91b323",
+    "BRSAScore/pickle/BRScores_uspto_emolecules.pkl.gz": "526e351be982577459e43b575887229ebe313dac8326683b23cf42e3bbd9c5ce",
+    "BRSAScore-0.1.1.dist-info/LICENSE": "73b3c67c20c11899481aa3824a5b17593860cb0670302a45c26f1f6623d470ac",
+    "BRSAScore-0.1.1.dist-info/METADATA": "a13446db916b6ba45ce35a648aa8b6d3ee8a5df715eace886260f272e41e4cbe"
+  }
+}

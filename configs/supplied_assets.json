@@ -1,0 +1,37 @@
+{
+  "files": [
+    {
+      "supplied_file": "clean_split_v2.pt",
+      "path": "dataset/splits/clean_split_v2.pt",
+      "sha256": "907a67689157609453bcaa06caa779e786a6a9bc96a40283ede18beddd00cc6b",
+      "bytes": 776444,
+      "action": "copied"
+    },
+    {
+      "supplied_file": "spindr_split.pt",
+      "path": "dataset/splits/spindr_split.pt",
+      "sha256": "33d769abe09aaff3b7dc1ae7342fffe5d195e08c4cd102e83dac9bc30246c28b",
+      "bytes": 1146228,
+      "action": "copied"
+    },
+    {
+      "supplied_file": "evaluate_molecules.py",
+      "path": "evaluation/evaluate_molecules.py",
+      "sha256": "be52d28c61502f381acd8964561b4da0f2766de57c30c2b21eedee7f5e4521c9",
+      "bytes": 37645,
+      "action": "copied"
+    },
+    {
+      "supplied_file": "score_druglikeness.py",
+      "path": "evaluation/score_druglikeness.py",
+      "sha256": "e69dcc03ccc170561a98903e146eebf01c7cf7d32c2fff912065e3d35287719c",
+      "bytes": 10658,
+      "action": "verified_existing"
+    }
+  ],
+  "energy_se_dependency": {
+    "path": "evaluation/strain_energy_eval.py",
+    "sha256": "aff8ceca42145d486dbf978f1a53e39db290285cb2099642796c6a528c827298",
+    "matches_downloaded_server_code": true
+  }
+}

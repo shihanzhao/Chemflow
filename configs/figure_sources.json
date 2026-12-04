@@ -1,0 +1,22 @@
+[
+  {
+    "source": "CovaGen-main/paper_picture/fig1_architecture.svg",
+    "path": "figures/fig1_architecture.svg",
+    "sha256": "e6d188f5c36183eaa93a28902c356d3db112d49059fead07f3b6504261df135f"
+  },
+  {
+    "source": "CovaGen-main/paper_picture/table1_energy_benchmark.svg",
+    "path": "figures/table1_energy_benchmark.svg",
+    "sha256": "a93b4df1b1e80e3da961758d0ee36ac199ade902d1fa7d8ea95059c2ec6f3600"
+  },
+  {
+    "source": "CovaGen-main/paper_picture/extdata_table1_druglikeness.svg",
+    "path": "figures/extdata_table1_druglikeness.svg",
+    "sha256": "a0e4e3397775b56fd2d311e133b507085c23c7be63dfc0f80867440b2b45264d"
+  },
+  {
+    "source": "CovaGen-main/paper_picture/fig_chemprior_ablation.svg",
+    "path": "figures/fig_chemprior_ablation.svg",
+    "sha256": "8b95df09ead3996a623bc9525d2b10f2a9b60653accb053bf6af88193b29bb59"
+  }
+]

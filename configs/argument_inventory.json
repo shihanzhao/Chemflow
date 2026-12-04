@@ -1,0 +1,3753 @@
+{
+  "note": "Static source declarations, including expressions. Not executed presets or verified historical training settings.",
+  "files": {
+    "evaluation/ablate_chemprior.py": [
+      {
+        "line": 8,
+        "arguments": [
+          "'--ckpt'"
+        ],
+        "settings": {
+          "required": "True"
+        }
+      },
+      {
+        "line": 9,
+        "arguments": [
+          "'--out'"
+        ],
+        "settings": {
+          "required": "True"
+        }
+      },
+      {
+        "line": 10,
+        "arguments": [
+          "'--mode'"
+        ],
+        "settings": {
+          "choices": "['pharm', 'both']",
+          "default": "'pharm'"
+        }
+      }
+    ],
+    "dataset/build_spindr_lmdb.py": [
+      {
+        "line": 86,
+        "arguments": [
+          "'--spindr_root'"
+        ],
+        "settings": {
+          "required": "True"
+        }
+      },
+      {
+        "line": 87,
+        "arguments": [
+          "'--splits'"
+        ],
+        "settings": {
+          "nargs": "'+'",
+          "default": "['train', 'val']"
+        }
+      },
+      {
+        "line": 88,
+        "arguments": [
+          "'--exclude_file'"
+        ],
+        "settings": {
+          "required": "True",
+          "help": "'leak_filter/exclude_systems.txt'"
+        }
+      },
+      {
+        "line": 89,
+        "arguments": [
+          "'--out_dir'"
+        ],
+        "settings": {
+          "required": "True"
+        }
+      },
+      {
+        "line": 90,
+        "arguments": [
+          "'--pocket_cutoff_A'"
+        ],
+        "settings": {
+          "type": "float",
+          "default": "10.0"
+        }
+      },
+      {
+        "line": 91,
+        "arguments": [
+          "'--limit'"
+        ],
+        "settings": {
+          "type": "int",
+          "default": "0",
+          "help": "'>0 时每 split 只处理前 N 个（smoke）'"
+        }
+      }
+    ],
+    "evaluation/ff_relax_sdf.py": [
+      {
+        "line": 71,
+        "arguments": [
+          "'--sdf_glob'"
+        ],
+        "settings": {
+          "required": "True"
+        }
+      },
+      {
+        "line": 72,
+        "arguments": [
+          "'--out_root'"
+        ],
+        "settings": {
+          "required": "True"
+        }
+      },
+      {
+        "line": 73,
+        "arguments": [
+          "'--max_displ'"
+        ],
+        "settings": {
+          "type": "float",
+          "default": "0.4"
+        }
+      }
+    ],
+    "dataset/leak_recheck.py": [
+      {
+        "line": 27,
+        "arguments": [
+          "'--ckpt'"
+        ],
+        "settings": {
+          "required": "True"
+        }
+      },
+      {
+        "line": 28,
+        "arguments": [
+          "'--data_dir'"
+        ],
+        "settings": {
+          "required": "True"
+        }
+      },
+      {
+        "line": 29,
+        "arguments": [
+          "'--save_path'"
+        ],
+        "settings": {
+          "required": "True"
+        }
+      },
+      {
+        "line": 30,
+        "arguments": [
+          "'--n_batches'"
+        ],
+        "settings": {
+          "type": "int",
+          "default": "40"
+        }
+      },
+      {
+        "line": 31,
+        "arguments": [
+          "'--batch_size'"
+        ],
+        "settings": {
+          "type": "int",
+          "default": "8"
+        }
+      },
+      {
+        "line": 32,
+        "arguments": [
+          "'--device'"
+        ],
+        "settings": {
+          "default": "'cuda:0'"
+        }
+      }
+    ],
+    "models/sampling/pl_sample_flow_v2.py": [
+      {
+        "line": 681,
+        "arguments": [
+          "'--ckpt'"
+        ],
+        "settings": {
+          "required": "True",
+          "help": "'trained checkpoint (.pt)'"
+        }
+      },
+      {
+        "line": 682,
+        "arguments": [
+          "'--data_dir'"
+        ],
+        "settings": {
+          "required": "True",
+          "help": "'parent of crossdocked_pocket10/'"
+        }
+      },
+      {
+        "line": 683,
+        "arguments": [
+          "'--save_path'"
+        ],
+        "settings": {
+          "required": "True",
+          "help": "'LMDB cache dir (matches training)'"
+        }
+      },
+      {
+        "line": 684,
+        "arguments": [
+          "'--out_dir'"
+        ],
+        "settings": {
+          "required": "True",
+          "help": "'where SDFs go'"
+        }
+      },
+      {
+        "line": 685,
+        "arguments": [
+          "'--split_file'"
+        ],
+        "settings": {
+          "type": "str",
+          "default": "''",
+          "help": "\"split_by_name pt: dict{'test': ...} or (train,test) tuple. If empty → uses deterministic tail 10% of dataset.\""
+        }
+      },
+      {
+        "line": 690,
+        "arguments": [
+          "'--d_model'"
+        ],
+        "settings": {
+          "type": "int",
+          "default": "256"
+        }
+      },
+      {
+        "line": 691,
+        "arguments": [
+          "'--n_layers'"
+        ],
+        "settings": {
+          "type": "int",
+          "default": "12"
+        }
+      },
+      {
+        "line": 692,
+        "arguments": [
+          "'--n_heads'"
+        ],
+        "settings": {
+          "type": "int",
+          "default": "8"
+        }
+      },
+      {
+        "line": 695,
+        "arguments": [
+          "'--n_pockets'"
+        ],
+        "settings": {
+          "type": "int",
+          "default": "100",
+          "help": "'number of test pockets to sample'"
+        }
+      },
+      {
+        "line": 696,
+        "arguments": [
+          "'--n_per_pocket'"
+        ],
+        "settings": {
+          "type": "int",
+          "default": "10",
+          "help": "'molecules per pocket'"
+        }
+      },
+      {
+        "line": 697,
+        "arguments": [
+          "'--batch_within_pocket'"
+        ],
+        "settings": {
+          "type": "int",
+          "default": "10",
+          "help": "'how many mols to sample in parallel for one pocket'"
+        }
+      },
+      {
+        "line": 699,
+        "arguments": [
+          "'--shuffle_pockets'"
+        ],
+        "settings": {
+          "action": "'store_true'",
+          "help": "'shuffle test pockets before truncation'"
+        }
+      },
+      {
+        "line": 703,
+        "arguments": [
+          "'--n_steps'"
+        ],
+        "settings": {
+          "type": "int",
+          "default": "50"
+        }
+      },
+      {
+        "line": 704,
+        "arguments": [
+          "'--solver'"
+        ],
+        "settings": {
+          "type": "str",
+          "default": "'heun'",
+          "choices": "['euler', 'heun']"
+        }
+      },
+      {
+        "line": 706,
+        "arguments": [
+          "'--save_traj'"
+        ],
+        "settings": {
+          "type": "str",
+          "default": "None",
+          "help": "'导出采样轨迹快照到该目录（用于画 Fig.1 的 t=0→1 分子演化）'"
+        }
+      },
+      {
+        "line": 708,
+        "arguments": [
+          "'--traj_ts'"
+        ],
+        "settings": {
+          "type": "str",
+          "default": "'0,0.25,0.5,0.75,1.0'",
+          "help": "'要导出的时间点，逗号分隔，范围 [0,1]'"
+        }
+      },
+      {
+        "line": 710,
+        "arguments": [
+          "'--traj_row'"
+        ],
+        "settings": {
+          "type": "int",
+          "default": "0",
+          "help": "'导出 batch 中第几个分子的轨迹（默认第 0 个）'"
+        }
+      },
+      {
+        "line": 712,
+        "arguments": [
+          "'--sigma_init'"
+        ],
+        "settings": {
+          "type": "float",
+          "default": "1.0"
+        }
+      },
+      {
+        "line": 713,
+        "arguments": [
+          "'--sigma_min'"
+        ],
+        "settings": {
+          "type": "float",
+          "default": "0.0001"
+        }
+      },
+      {
+        "line": 716,
+        "arguments": [
+          "'--n_atoms_mode'"
+        ],
+        "settings": {
+          "type": "str",
+          "default": "'sample'",
+          "choices": "['sample', 'gt', 'fixed']",
+          "help": "\"sample: from empirical dist; gt: use test ligand's true N; fixed: use --n_atoms_fixed\""
+        }
+      },
+      {
+        "line": 719,
+        "arguments": [
+          "'--n_atoms_fixed'"
+        ],
+        "settings": {
+          "type": "int",
+          "default": "24"
+        }
+      },
+      {
+        "line": 720,
+        "arguments": [
+          "'--n_atoms_min'"
+        ],
+        "settings": {
+          "type": "int",
+          "default": "8"
+        }
+      },
+      {
+        "line": 721,
+        "arguments": [
+          "'--n_atoms_max'"
+        ],
+        "settings": {
+          "type": "int",
+          "default": "48",
+          "help": "'hard cap to avoid OOM on the bond pairwise tensor'"
+        }
+      },
+      {
+        "line": 725,
+        "arguments": [
+          "'--atype_mode'"
+        ],
+        "settings": {
+          "type": "str",
+          "default": "'absorbing'",
+          "choices": "['absorbing', 'hard', 'soft']",
+          "help": "\"default 'absorbing'; overridden by ckpt['args']['atype_mode'] when present.\""
+        }
+      },
+      {
+        "line": 730,
+        "arguments": [
+          "'--use_ema'"
+        ],
+        "settings": {
+          "action": "'store_true'",
+          "default": "True",
+          "help": "'prefer EMA weights from checkpoint'"
+        }
+      },
+      {
+        "line": 732,
+        "arguments": [
+          "'--no_ema'"
+        ],
+        "settings": {
+          "dest": "'use_ema'",
+          "action": "'store_false'"
+        }
+      },
+      {
+        "line": 733,
+        "arguments": [
+          "'--device'"
+        ],
+        "settings": {
+          "type": "str",
+          "default": "'cuda:0'"
+        }
+      },
+      {
+        "line": 734,
+        "arguments": [
+          "'--seed'"
+        ],
+        "settings": {
+          "type": "int",
+          "default": "42"
+        }
+      },
+      {
+        "line": 735,
+        "arguments": [
+          "'--dry_run'"
+        ],
+        "settings": {
+          "action": "'store_true'",
+          "help": "'load + 1 pocket smoke test, no SDF written'"
+        }
+      }
+    ],
+    "models/pl_train_flow_v2.py": [
+      {
+        "line": 148,
+        "arguments": [
+          "'--data_dir'"
+        ],
+        "settings": {
+          "required": "True"
+        }
+      },
+      {
+        "line": 149,
+        "arguments": [
+          "'--save_path'"
+        ],
+        "settings": {
+          "required": "True"
+        }
+      },
+      {
+        "line": 150,
+        "arguments": [
+          "'--pocket_cutoff_A'"
+        ],
+        "settings": {
+          "type": "float",
+          "default": "10.0",
+          "help": "'口袋裁剪半径Å（统一标准 10Å，工作进展 §9；改值会用新 LMDB 文件名重建）'"
+        }
+      },
+      {
+        "line": 152,
+        "arguments": [
+          "'--output_dir'"
+        ],
+        "settings": {
+          "required": "True"
+        }
+      },
+      {
+        "line": 153,
+        "arguments": [
+          "'--resume'"
+        ],
+        "settings": {
+          "type": "str",
+          "default": "None"
+        }
+      },
+      {
+        "line": 154,
+        "arguments": [
+          "'--d_model'"
+        ],
+        "settings": {
+          "type": "int",
+          "default": "256"
+        }
+      },
+      {
+        "line": 155,
+        "arguments": [
+          "'--n_layers'"
+        ],
+        "settings": {
+          "type": "int",
+          "default": "12"
+        }
+      },
+      {
+        "line": 156,
+        "arguments": [
+          "'--n_heads'"
+        ],
+        "settings": {
+          "type": "int",
+          "default": "8"
+        }
+      },
+      {
+        "line": 157,
+        "arguments": [
+          "'--batch_size'"
+        ],
+        "settings": {
+          "type": "int",
+          "default": "24"
+        }
+      },
+      {
+        "line": 158,
+        "arguments": [
+          "'--lr'"
+        ],
+        "settings": {
+          "type": "float",
+          "default": "0.0002"
+        }
+      },
+      {
+        "line": 159,
+        "arguments": [
+          "'--lr_min'"
+        ],
+        "settings": {
+          "type": "float",
+          "default": "1e-06"
+        }
+      },
+      {
+        "line": 160,
+        "arguments": [
+          "'--warmup_steps'"
+        ],
+        "settings": {
+          "type": "int",
+          "default": "5000"
+        }
+      },
+      {
+        "line": 161,
+        "arguments": [
+          "'--total_steps'"
+        ],
+        "settings": {
+          "type": "int",
+          "default": "300000"
+        }
+      },
+      {
+        "line": 162,
+        "arguments": [
+          "'--grad_clip'"
+        ],
+        "settings": {
+          "type": "float",
+          "default": "0.5"
+        }
+      },
+      {
+        "line": 163,
+        "arguments": [
+          "'--weight_decay'"
+        ],
+        "settings": {
+          "type": "float",
+          "default": "0.01"
+        }
+      },
+      {
+        "line": 164,
+        "arguments": [
+          "'--ema_decay'"
+        ],
+        "settings": {
+          "type": "float",
+          "default": "0.999"
+        }
+      },
+      {
+        "line": 165,
+        "arguments": [
+          "'--lambda_xyz'"
+        ],
+        "settings": {
+          "type": "float",
+          "default": "1.0"
+        }
+      },
+      {
+        "line": 166,
+        "arguments": [
+          "'--lambda_atype'"
+        ],
+        "settings": {
+          "type": "float",
+          "default": "0.5"
+        }
+      },
+      {
+        "line": 167,
+        "arguments": [
+          "'--lambda_bond'"
+        ],
+        "settings": {
+          "type": "float",
+          "default": "2.0"
+        }
+      },
+      {
+        "line": 168,
+        "arguments": [
+          "'--lambda_pharm'"
+        ],
+        "settings": {
+          "type": "float",
+          "default": "0.3",
+          "help": "'auxiliary loss for PharmPredictor (multi-label BCE)'"
+        }
+      },
+      {
+        "line": 170,
+        "arguments": [
+          "'--use_per_sample_ot'"
+        ],
+        "settings": {
+          "action": "'store_true'"
+        }
+      },
+      {
+        "line": 171,
+        "arguments": [
+          "'--alpha_lr_mult'"
+        ],
+        "settings": {
+          "type": "float",
+          "default": "1.0"
+        }
+      },
+      {
+        "line": 172,
+        "arguments": [
+          "'--alpha_pharm_init'"
+        ],
+        "settings": {
+          "type": "float",
+          "default": "None"
+        }
+      },
+      {
+        "line": 173,
+        "arguments": [
+          "'--alpha_dist_init'"
+        ],
+        "settings": {
+          "type": "float",
+          "default": "None"
+        }
+      },
+      {
+        "line": 174,
+        "arguments": [
+          "'--coord_scale_init'"
+        ],
+        "settings": {
+          "type": "float",
+          "default": "None"
+        }
+      },
+      {
+        "line": 175,
+        "arguments": [
+          "'--coord_scale_clamp'"
+        ],
+        "settings": {
+          "type": "float",
+          "default": "0.0"
+        }
+      },
+      {
+        "line": 176,
+        "arguments": [
+          "'--source_sigma'"
+        ],
+        "settings": {
+          "type": "float",
+          "default": "1.0"
+        }
+      },
+      {
+        "line": 177,
+        "arguments": [
+          "'--atype_mode'"
+        ],
+        "settings": {
+          "type": "str",
+          "default": "'absorbing'",
+          "choices": "['absorbing', 'hard', 'soft']",
+          "help": "'absorbing: DFM with MASK token (default, recommended). hard: sample atype_t from categorical interp. soft: legacy buggy mode that leaks GT — only for ablations.'"
+        }
+      },
+      {
+        "line": 182,
+        "arguments": [
+          "'--reinit_atype_proj'"
+        ],
+        "settings": {
+          "action": "'store_true'",
+          "help": "'when resuming, re-init atype_proj from scratch instead of expanding'"
+        }
+      },
+      {
+        "line": 184,
+        "arguments": [
+          "'--log_interval'"
+        ],
+        "settings": {
+          "type": "int",
+          "default": "50"
+        }
+      },
+      {
+        "line": 185,
+        "arguments": [
+          "'--save_interval'"
+        ],
+        "settings": {
+          "type": "int",
+          "default": "5000"
+        }
+      },
+      {
+        "line": 186,
+        "arguments": [
+          "'--num_workers'"
+        ],
+        "settings": {
+          "type": "int",
+          "default": "4"
+        }
+      },
+      {
+        "line": 187,
+        "arguments": [
+          "'--use_amp'"
+        ],
+        "settings": {
+          "action": "'store_true'",
+          "default": "True"
+        }
+      },
+      {
+        "line": 188,
+        "arguments": [
+          "'--no_amp'"
+        ],
+        "settings": {
+          "dest": "'use_amp'",
+          "action": "'store_false'"
+        }
+      },
+      {
+        "line": 189,
+        "arguments": [
+          "'--seed'"
+        ],
+        "settings": {
+          "type": "int",
+          "default": "42"
+        }
+      },
+      {
+        "line": 190,
+        "arguments": [
+          "'--clean_split'"
+        ],
+        "settings": {
+          "type": "str",
+          "default": "None",
+          "help": "'clean_split_v2.pt 路径: 排除 benchmark pocket，只用 train 索引训练'"
+        }
+      },
+      {
+        "line": 192,
+        "arguments": [
+          "'--spindr_lmdb'"
+        ],
+        "settings": {
+          "type": "str",
+          "default": "None",
+          "help": "'§1.36 SPINDR LMDB 路径；传了就 ConcatDataset 拼到 CrossDocked 后'"
+        }
+      },
+      {
+        "line": 194,
+        "arguments": [
+          "'--spindr_split'"
+        ],
+        "settings": {
+          "type": "str",
+          "default": "None",
+          "help": "'§1.36 spindr_split.pt（含 train/val 整数 key）；与 --spindr_lmdb 配套'"
+        }
+      },
+      {
+        "line": 196,
+        "arguments": [
+          "'--val_interval'"
+        ],
+        "settings": {
+          "type": "int",
+          "default": "5000",
+          "help": "'每隔多少步在 val 集上评估一次（需 --clean_split）'"
+        }
+      }
+    ],
+    "dataset/prep_clean_split_v2.py": [
+      {
+        "line": 39,
+        "arguments": [
+          "'--lmdb'"
+        ],
+        "settings": {
+          "required": "True",
+          "help": "'现有全量 LMDB 路径'"
+        }
+      },
+      {
+        "line": 40,
+        "arguments": [
+          "'--benchmark_dir'"
+        ],
+        "settings": {
+          "required": "True",
+          "help": "'benchmark pocket 目录 (含 *_pocket.pdb)'"
+        }
+      },
+      {
+        "line": 42,
+        "arguments": [
+          "'--out'"
+        ],
+        "settings": {
+          "required": "True",
+          "help": "'输出 clean_split.pt 路径'"
+        }
+      },
+      {
+        "line": 43,
+        "arguments": [
+          "'--n_val'"
+        ],
+        "settings": {
+          "type": "int",
+          "default": "30",
+          "help": "'从 train 留出几个 pocket 当 validation'"
+        }
+      },
+      {
+        "line": 45,
+        "arguments": [
+          "'--seed'"
+        ],
+        "settings": {
+          "type": "int",
+          "default": "42"
+        }
+      }
+    ],
+    "models/sampling/run_benchmark.py": [
+      {
+        "line": 118,
+        "arguments": [
+          "'--ckpt'"
+        ],
+        "settings": {
+          "required": "True",
+          "help": "'训练 checkpoint (.pt)，例如 /nvme/zhaosh/runs/flow_v2_full4/final_step_00700000.pt'"
+        }
+      },
+      {
+        "line": 120,
+        "arguments": [
+          "'--d_model'"
+        ],
+        "settings": {
+          "type": "int",
+          "default": "256"
+        }
+      },
+      {
+        "line": 121,
+        "arguments": [
+          "'--n_layers'"
+        ],
+        "settings": {
+          "type": "int",
+          "default": "12"
+        }
+      },
+      {
+        "line": 122,
+        "arguments": [
+          "'--n_heads'"
+        ],
+        "settings": {
+          "type": "int",
+          "default": "8"
+        }
+      },
+      {
+        "line": 123,
+        "arguments": [
+          "'--atype_mode'"
+        ],
+        "settings": {
+          "type": "str",
+          "default": "'absorbing'",
+          "choices": "['absorbing', 'hard', 'soft']",
+          "help": "\"一般会被 ckpt['args']['atype_mode'] 覆盖\""
+        }
+      },
+      {
+        "line": 126,
+        "arguments": [
+          "'--use_ema'"
+        ],
+        "settings": {
+          "action": "'store_true'",
+          "default": "True",
+          "help": "'加载 EMA 权重（推荐）'"
+        }
+      },
+      {
+        "line": 128,
+        "arguments": [
+          "'--no_ema'"
+        ],
+        "settings": {
+          "dest": "'use_ema'",
+          "action": "'store_false'"
+        }
+      },
+      {
+        "line": 129,
+        "arguments": [
+          "'--device'"
+        ],
+        "settings": {
+          "default": "'cuda:0'"
+        }
+      },
+      {
+        "line": 132,
+        "arguments": [
+          "'--benchmark_root'"
+        ],
+        "settings": {
+          "required": "True",
+          "help": "'benchmark 根目录，需含 pocket/ 和 reference_ligand/'"
+        }
+      },
+      {
+        "line": 134,
+        "arguments": [
+          "'--pocket_subdir'"
+        ],
+        "settings": {
+          "default": "'pockets'",
+          "help": "'pocket PDB 子目录名（默认 pocket）'"
+        }
+      },
+      {
+        "line": 136,
+        "arguments": [
+          "'--ligand_subdir'"
+        ],
+        "settings": {
+          "default": "'reference_ligands'",
+          "help": "'参考配体 SDF 子目录名（默认 reference_ligand）'"
+        }
+      },
+      {
+        "line": 138,
+        "arguments": [
+          "'--pocket_suffix'"
+        ],
+        "settings": {
+          "default": "'_pocket.pdb'",
+          "help": "'pocket 文件后缀（用于剥离 ID）'"
+        }
+      },
+      {
+        "line": 140,
+        "arguments": [
+          "'--ligand_suffix'"
+        ],
+        "settings": {
+          "default": "'_ligand.sdf'",
+          "help": "'ligand 文件后缀（用于剥离 ID）'"
+        }
+      },
+      {
+        "line": 144,
+        "arguments": [
+          "'--target_valid'"
+        ],
+        "settings": {
+          "type": "int",
+          "default": "100",
+          "help": "'每口袋目标有效分子数（循环采样直到凑够）'"
+        }
+      },
+      {
+        "line": 146,
+        "arguments": [
+          "'--n_per_pocket'"
+        ],
+        "settings": {
+          "type": "int",
+          "default": "20",
+          "help": "'每一轮采样的分子数（凑不够会继续循环）'"
+        }
+      },
+      {
+        "line": 148,
+        "arguments": [
+          "'--batch_within_pocket'"
+        ],
+        "settings": {
+          "type": "int",
+          "default": "10",
+          "help": "'同一 pocket 内并行采样的 mini-batch 大小（OOM 时自动降到 1）'"
+        }
+      },
+      {
+        "line": 150,
+        "arguments": [
+          "'--max_rounds'"
+        ],
+        "settings": {
+          "type": "int",
+          "default": "10",
+          "help": "'单 pocket 最多循环采样轮数（防止极端无效分子卡死）'"
+        }
+      },
+      {
+        "line": 156,
+        "arguments": [
+          "'--quality_gate'"
+        ],
+        "settings": {
+          "action": "'store_true'",
+          "default": "False",
+          "help": "'开启采样器内几何拒绝采样：strain<strain_min 的分子丢弃重采'"
+        }
+      },
+      {
+        "line": 158,
+        "arguments": [
+          "'--strain_min'"
+        ],
+        "settings": {
+          "type": "float",
+          "default": "0.5",
+          "help": "'geom_strain_score 阈值（[0,1]，1=干净）；< 此值的分子被门拒'"
+        }
+      },
+      {
+        "line": 161,
+        "arguments": [
+          "'--druglike_gate'"
+        ],
+        "settings": {
+          "action": "'store_true'",
+          "default": "False",
+          "help": "'开启采样器内药性拒绝采样：芳香环<require_aromatic 或 QED警报>max_alerts 的分子丢弃重采'"
+        }
+      },
+      {
+        "line": 163,
+        "arguments": [
+          "'--require_aromatic'"
+        ],
+        "settings": {
+          "type": "int",
+          "default": "1",
+          "help": "'最少芳香环数（默认 1）'"
+        }
+      },
+      {
+        "line": 164,
+        "arguments": [
+          "'--max_alerts'"
+        ],
+        "settings": {
+          "type": "int",
+          "default": "0",
+          "help": "'最多 QED 结构警报数（默认 0）'"
+        }
+      },
+      {
+        "line": 172,
+        "arguments": [
+          "'--require_rings'"
+        ],
+        "settings": {
+          "type": "int",
+          "default": "0",
+          "help": "'最少环数（任意类型，含脂肪环）。挡无环的松散链状垃圾；0=关闭（默认，向后兼容）'"
+        }
+      },
+      {
+        "line": 179,
+        "arguments": [
+          "'--gate_max_tier'"
+        ],
+        "settings": {
+          "type": "int",
+          "default": "0",
+          "help": "'药性门退避的最大档位（0=关闭退避，默认；建议 2~3）'"
+        }
+      },
+      {
+        "line": 182,
+        "arguments": [
+          "'--dedup_sampling'"
+        ],
+        "settings": {
+          "action": "'store_true'",
+          "default": "False",
+          "help": "'同一 pocket 内按 canonical SMILES 去重：重复分子丢弃重采，只有唯一分子计入 target_valid'"
+        }
+      },
+      {
+        "line": 184,
+        "arguments": [
+          "'--early_stop_rounds'"
+        ],
+        "settings": {
+          "type": "int",
+          "default": "0",
+          "help": "'连续 N 轮无新唯一分子则停止本 pocket（0=关）。防 mode-collapse 口袋空转烧算力'"
+        }
+      },
+      {
+        "line": 186,
+        "arguments": [
+          "'--short_bond_A'"
+        ],
+        "settings": {
+          "type": "float",
+          "default": "1.15",
+          "help": "'超短键判据 (Å)，与 TD-9 / reward_functions 口径一致'"
+        }
+      },
+      {
+        "line": 188,
+        "arguments": [
+          "'--clash_A'"
+        ],
+        "settings": {
+          "type": "float",
+          "default": "0.9",
+          "help": "'非键 clash 判据 (Å)，与 TD-9 / reward_functions 口径一致'"
+        }
+      },
+      {
+        "line": 190,
+        "arguments": [
+          "'--max_ring_max'"
+        ],
+        "settings": {
+          "type": "int",
+          "default": "8",
+          "help": "'最大环(SSSR)上限：> 此值判为巨环垃圾被拒（药物罕见 >8 元环）；0=关闭环门'"
+        }
+      },
+      {
+        "line": 194,
+        "arguments": [
+          "'--n_steps'"
+        ],
+        "settings": {
+          "type": "int",
+          "default": "50"
+        }
+      },
+      {
+        "line": 195,
+        "arguments": [
+          "'--solver'"
+        ],
+        "settings": {
+          "default": "'heun'",
+          "choices": "['euler', 'heun']"
+        }
+      },
+      {
+        "line": 196,
+        "arguments": [
+          "'--sigma_init'"
+        ],
+        "settings": {
+          "type": "float",
+          "default": "1.0"
+        }
+      },
+      {
+        "line": 197,
+        "arguments": [
+          "'--sigma_min'"
+        ],
+        "settings": {
+          "type": "float",
+          "default": "0.0001"
+        }
+      },
+      {
+        "line": 198,
+        "arguments": [
+          "'--pocket_cutoff_A'"
+        ],
+        "settings": {
+          "type": "float",
+          "default": "10.0",
+          "help": "'按最近 ligand 原子距离裁 pocket，匹配训练 LMDB；0=不裁'"
+        }
+      },
+      {
+        "line": 202,
+        "arguments": [
+          "'--n_atoms_mode'"
+        ],
+        "settings": {
+          "default": "'gt'",
+          "choices": "['gt', 'fixed', 'uniform', 'pocket']",
+          "help": "'gt: 用参考配体的真实重原子数（**需要答案**，新靶点用不了）；fixed: 用 --n_atoms_fixed；uniform: [min,max] 均匀采样（无信息）；pocket: 按 p(N_L|N_P) 条件分布采样（**不需要参考配体**，需 --n_atoms_prior）'"
+        }
+      },
+      {
+        "line": 212,
+        "arguments": [
+          "'--n_atoms_prior'"
+        ],
+        "settings": {
+          "type": "str",
+          "default": "None",
+          "help": "'build_natoms_prior.py 产出的 .npz；--n_atoms_mode pocket 时必需'"
+        }
+      },
+      {
+        "line": 214,
+        "arguments": [
+          "'--n_atoms_fixed'"
+        ],
+        "settings": {
+          "type": "int",
+          "default": "24"
+        }
+      },
+      {
+        "line": 215,
+        "arguments": [
+          "'--n_atoms_min'"
+        ],
+        "settings": {
+          "type": "int",
+          "default": "8"
+        }
+      },
+      {
+        "line": 216,
+        "arguments": [
+          "'--n_atoms_max'"
+        ],
+        "settings": {
+          "type": "int",
+          "default": "48",
+          "help": "'硬上限，防 pairwise bond tensor OOM'"
+        }
+      },
+      {
+        "line": 220,
+        "arguments": [
+          "'--pocket_radius'"
+        ],
+        "settings": {
+          "type": "float",
+          "default": "0.0",
+          "help": "'若 > 0，先以参考配体几何中心为圆心切 radius Å 内残基；默认 0 = 不切，仅靠 collate runtime cap=500，匹配训练行为'"
+        }
+      },
+      {
+        "line": 223,
+        "arguments": [
+          "'--pocket_max_atoms'"
+        ],
+        "settings": {
+          "type": "int",
+          "default": "POCKET_MAX_ATOMS",
+          "help": "f'pocket 原子上限（默认 {POCKET_MAX_ATOMS}，匹配 collate_atomspace 行为）'"
+        }
+      },
+      {
+        "line": 227,
+        "arguments": [
+          "'--vina_exe'"
+        ],
+        "settings": {
+          "default": "None",
+          "help": "'AutoDock Vina 可执行文件路径，例如 /nvme/zhaosh/vina/vina_1.2.7_linux_x86_64；不指定则跳过 docking'"
+        }
+      },
+      {
+        "line": 230,
+        "arguments": [
+          "'--vina_box_size'"
+        ],
+        "settings": {
+          "type": "float",
+          "default": "25.0",
+          "help": "'Vina docking box 边长 (Å)'"
+        }
+      },
+      {
+        "line": 232,
+        "arguments": [
+          "'--vina_timeout'"
+        ],
+        "settings": {
+          "type": "int",
+          "default": "60",
+          "help": "'单分子 Vina 超时 (秒)'"
+        }
+      },
+      {
+        "line": 234,
+        "arguments": [
+          "'--vina_mmff_relax'"
+        ],
+        "settings": {
+          "action": "'store_true'",
+          "default": "True",
+          "help": "'Vina 前做约束 MMFF 弛豫（默认开启，改善局部应变）'"
+        }
+      },
+      {
+        "line": 236,
+        "arguments": [
+          "'--no_vina_mmff_relax'"
+        ],
+        "settings": {
+          "dest": "'vina_mmff_relax'",
+          "action": "'store_false'"
+        }
+      },
+      {
+        "line": 237,
+        "arguments": [
+          "'--vina_dock'"
+        ],
+        "settings": {
+          "action": "'store_true'",
+          "default": "False",
+          "help": "'用 Vina Dock（完整对接搜索，与 .156 evaluate_molecules 同口径）替代 score_only；默认 off=score_only。Dock 慢很多，记得抬 --vina_timeout，box 建议 20 对齐 .156'"
+        }
+      },
+      {
+        "line": 240,
+        "arguments": [
+          "'--vina_exhaustiveness'"
+        ],
+        "settings": {
+          "type": "int",
+          "default": "8",
+          "help": "'Vina Dock 搜索强度（与 .156 一致默认 8）'"
+        }
+      },
+      {
+        "line": 242,
+        "arguments": [
+          "'--obabel_exe'"
+        ],
+        "settings": {
+          "default": "'obabel'",
+          "help": "'OpenBabel 可执行文件路径'"
+        }
+      },
+      {
+        "line": 246,
+        "arguments": [
+          "'--tanimoto_threshold'"
+        ],
+        "settings": {
+          "type": "float",
+          "default": "0.4",
+          "help": "'Tanimoto 命中阈值'"
+        }
+      },
+      {
+        "line": 250,
+        "arguments": [
+          "'--output_dir'"
+        ],
+        "settings": {
+          "default": "None",
+          "help": "'输出目录；默认 <benchmark_root>/results/run_<timestamp>'"
+        }
+      },
+      {
+        "line": 252,
+        "arguments": [
+          "'--resume'"
+        ],
+        "settings": {
+          "action": "'store_true'",
+          "help": "'续跑：已存在且 >= target_valid 的 pocket 跳过采样，仍重算指标'"
+        }
+      },
+      {
+        "line": 254,
+        "arguments": [
+          "'--limit_pockets'"
+        ],
+        "settings": {
+          "type": "int",
+          "default": "0",
+          "help": "'只评估前 N 个 pocket（0 = 全部），调试 / 抽样用'"
+        }
+      },
+      {
+        "line": 256,
+        "arguments": [
+          "'--shuffle_pockets'"
+        ],
+        "settings": {
+          "action": "'store_true'",
+          "help": "'评估前打乱 pocket 顺序（配合 limit_pockets 做随机抽样）'"
+        }
+      },
+      {
+        "line": 258,
+        "arguments": [
+          "'--shard'"
+        ],
+        "settings": {
+          "default": "'1/1'",
+          "help": "'多 GPU 并行：形如 \"1/3\" \"2/3\" \"3/3\"，i 从 1 起。不同 shard 跑不交集 pocket，log/csv 也分文件名'"
+        }
+      },
+      {
+        "line": 267,
+        "arguments": [
+          "'--save_traj'"
+        ],
+        "settings": {
+          "type": "str",
+          "default": "None",
+          "help": "'导出一条真实采样轨迹到该目录（Fig.1 的 t=0→1 分子演化）'"
+        }
+      },
+      {
+        "line": 269,
+        "arguments": [
+          "'--traj_ts'"
+        ],
+        "settings": {
+          "type": "str",
+          "default": "'0,0.25,0.5,0.75,1.0'",
+          "help": "'导出的时间点，逗号分隔，范围 [0,1]'"
+        }
+      },
+      {
+        "line": 271,
+        "arguments": [
+          "'--traj_row'"
+        ],
+        "settings": {
+          "type": "int",
+          "default": "0",
+          "help": "'导出 batch 中第几个分子的轨迹'"
+        }
+      },
+      {
+        "line": 273,
+        "arguments": [
+          "'--reconstruct_mode'"
+        ],
+        "settings": {
+          "default": "'model'",
+          "choices": "['model', 'rdkit']",
+          "help": "'model: 用模型预测的 bond（旧路径，validity 低）；rdkit: 丢掉模型 bond，用 rdDetermineBonds 重建（推荐）'"
+        }
+      },
+      {
+        "line": 277,
+        "arguments": [
+          "'--seed'"
+        ],
+        "settings": {
+          "type": "int",
+          "default": "42"
+        }
+      },
+      {
+        "line": 278,
+        "arguments": [
+          "'--dry_run'"
+        ],
+        "settings": {
+          "action": "'store_true'",
+          "help": "'只跑 1 个 pocket、不写 SDF/PDB；smoke 用'"
+        }
+      }
+    ],
+    "dataset/spindr_leak_filter.py": [
+      {
+        "line": 75,
+        "arguments": [
+          "'--benchmark_pockets'"
+        ],
+        "settings": {
+          "required": "True",
+          "help": "'93 benchmark 口袋 PDB 目录'"
+        }
+      },
+      {
+        "line": 76,
+        "arguments": [
+          "'--spindr_root'"
+        ],
+        "settings": {
+          "required": "True",
+          "help": "'SPINDR 根目录（含 train/ val/ 解压后子目录）'"
+        }
+      },
+      {
+        "line": 77,
+        "arguments": [
+          "'--spindr_splits'"
+        ],
+        "settings": {
+          "nargs": "'+'",
+          "default": "['train', 'val']"
+        }
+      },
+      {
+        "line": 78,
+        "arguments": [
+          "'--min_seq_id'"
+        ],
+        "settings": {
+          "type": "float",
+          "default": "0.95",
+          "help": "\"判'同一蛋白'的序列同一性下限\""
+        }
+      },
+      {
+        "line": 79,
+        "arguments": [
+          "'--min_aln_len'"
+        ],
+        "settings": {
+          "type": "int",
+          "default": "20",
+          "help": "'比对长度下限，过滤虚假短命中'"
+        }
+      },
+      {
+        "line": 80,
+        "arguments": [
+          "'--out_dir'"
+        ],
+        "settings": {
+          "default": "None"
+        }
+      },
+      {
+        "line": 81,
+        "arguments": [
+          "'--mmseqs'"
+        ],
+        "settings": {
+          "default": "'mmseqs'"
+        }
+      }
+    ],
+    "evaluation/strain_energy_eval.py": [
+      {
+        "line": 127,
+        "arguments": [
+          "'--benchmark_dir'"
+        ],
+        "settings": {
+          "required": "True",
+          "help": "'含每口袋子目录的采样根目录'"
+        }
+      },
+      {
+        "line": 128,
+        "arguments": [
+          "'--out_dir'"
+        ],
+        "settings": {
+          "required": "True",
+          "help": "'输出 CSV 目录'"
+        }
+      },
+      {
+        "line": 129,
+        "arguments": [
+          "'--sdf_name'"
+        ],
+        "settings": {
+          "default": "'generated_mols.sdf'"
+        }
+      },
+      {
+        "line": 130,
+        "arguments": [
+          "'--max_iters'"
+        ],
+        "settings": {
+          "type": "int",
+          "default": "200"
+        }
+      },
+      {
+        "line": 131,
+        "arguments": [
+          "'--per_mol'"
+        ],
+        "settings": {
+          "action": "'store_true'",
+          "help": "'额外写逐分子 SE (供与 vina/Glide 按分子合并)'"
+        }
+      }
+    ],
+    "evaluation/20260930_multianchor_vina_dock.py": [
+      {
+        "line": 499,
+        "arguments": [
+          "'--work_dir'"
+        ],
+        "settings": {
+          "required": "True"
+        }
+      },
+      {
+        "line": 500,
+        "arguments": [
+          "'--out_dir'"
+        ],
+        "settings": {
+          "required": "True"
+        }
+      },
+      {
+        "line": 501,
+        "arguments": [
+          "'--expect_pockets'"
+        ],
+        "settings": {
+          "type": "int",
+          "required": "True"
+        }
+      },
+      {
+        "line": 502,
+        "arguments": [
+          "'--expect_generated'"
+        ],
+        "settings": {
+          "type": "int",
+          "required": "True"
+        }
+      },
+      {
+        "line": 505,
+        "arguments": [
+          "'--dataset_dir'"
+        ],
+        "settings": {
+          "required": "True"
+        }
+      },
+      {
+        "line": 506,
+        "arguments": [
+          "'--outdir'"
+        ],
+        "settings": {
+          "default": "''"
+        }
+      },
+      {
+        "line": 507,
+        "arguments": [
+          "'--vina_exe'"
+        ],
+        "settings": {
+          "default": "'~/vina/vina_1.2.7_linux_x86_64'"
+        }
+      },
+      {
+        "line": 508,
+        "arguments": [
+          "'--obabel_exe'"
+        ],
+        "settings": {
+          "default": "'obabel'"
+        }
+      },
+      {
+        "line": 509,
+        "arguments": [
+          "'--box_size'"
+        ],
+        "settings": {
+          "type": "float",
+          "default": "20.0"
+        }
+      },
+      {
+        "line": 510,
+        "arguments": [
+          "'--exhaustiveness'"
+        ],
+        "settings": {
+          "type": "int",
+          "default": "8"
+        }
+      },
+      {
+        "line": 511,
+        "arguments": [
+          "'--cpu'"
+        ],
+        "settings": {
+          "type": "int",
+          "default": "10"
+        }
+      },
+      {
+        "line": 512,
+        "arguments": [
+          "'--seed'"
+        ],
+        "settings": {
+          "type": "int",
+          "default": "42"
+        }
+      },
+      {
+        "line": 513,
+        "arguments": [
+          "'--dock_timeout'"
+        ],
+        "settings": {
+          "type": "float",
+          "default": "600.0"
+        }
+      },
+      {
+        "line": 514,
+        "arguments": [
+          "'--conversion_timeout'"
+        ],
+        "settings": {
+          "type": "float",
+          "default": "600.0"
+        }
+      },
+      {
+        "line": 515,
+        "arguments": [
+          "'--resume'"
+        ],
+        "settings": {
+          "action": "'store_true'"
+        }
+      }
+    ],
+    "building_blocks/20261002_multianchor_full.py": [
+      {
+        "line": 860,
+        "arguments": [
+          "'--enamine_sdf'"
+        ],
+        "settings": {
+          "required": "True"
+        }
+      },
+      {
+        "line": 860,
+        "arguments": [
+          "'--index_dir'"
+        ],
+        "settings": {
+          "required": "True"
+        }
+      },
+      {
+        "line": 865,
+        "arguments": [
+          "'--expect_pockets'"
+        ],
+        "settings": {
+          "type": "int",
+          "default": "93"
+        }
+      },
+      {
+        "line": 866,
+        "arguments": [
+          "'--min_similarity'"
+        ],
+        "settings": {
+          "type": "float",
+          "required": "True"
+        }
+      },
+      {
+        "line": 867,
+        "arguments": [
+          "'--mcs_timeout'"
+        ],
+        "settings": {
+          "type": "int",
+          "default": "10"
+        }
+      },
+      {
+        "line": 868,
+        "arguments": [
+          "'--resume'"
+        ],
+        "settings": {
+          "action": "'store_true'"
+        }
+      },
+      {
+        "line": 870,
+        "arguments": [
+          "'--work_dir'"
+        ],
+        "settings": {
+          "required": "True"
+        }
+      },
+      {
+        "line": 870,
+        "arguments": [
+          "'--ckpt'"
+        ],
+        "settings": {
+          "required": "True"
+        }
+      },
+      {
+        "line": 871,
+        "arguments": [
+          "'--gpus'"
+        ],
+        "settings": {
+          "default": "'5,6,7'"
+        }
+      },
+      {
+        "line": 871,
+        "arguments": [
+          "'--samples_per_pair'"
+        ],
+        "settings": {
+          "type": "int",
+          "default": "20"
+        }
+      },
+      {
+        "line": 872,
+        "arguments": [
+          "'--batch_size'"
+        ],
+        "settings": {
+          "type": "int",
+          "default": "10"
+        }
+      },
+      {
+        "line": 872,
+        "arguments": [
+          "'--max_passes'"
+        ],
+        "settings": {
+          "type": "int",
+          "default": "5"
+        }
+      },
+      {
+        "line": 873,
+        "arguments": [
+          "'--target_per_pocket'"
+        ],
+        "settings": {
+          "type": "int",
+          "default": "100"
+        }
+      },
+      {
+        "line": 873,
+        "arguments": [
+          "'--seed'"
+        ],
+        "settings": {
+          "type": "int",
+          "default": "42"
+        }
+      },
+      {
+        "line": 874,
+        "arguments": [
+          "'--resume'"
+        ],
+        "settings": {
+          "action": "'store_true'"
+        }
+      },
+      {
+        "line": 875,
+        "arguments": [
+          "'--work_dir'"
+        ],
+        "settings": {
+          "required": "True"
+        }
+      },
+      {
+        "line": 875,
+        "arguments": [
+          "'--shard'"
+        ],
+        "settings": {
+          "type": "int",
+          "required": "True"
+        }
+      },
+      {
+        "line": 876,
+        "arguments": [
+          "'--resume'"
+        ],
+        "settings": {
+          "action": "'store_true'"
+        }
+      },
+      {
+        "line": 877,
+        "arguments": [
+          "'--work_dir'"
+        ],
+        "settings": {
+          "required": "True"
+        }
+      },
+      {
+        "line": 864,
+        "arguments": [
+          "'--' + name"
+        ],
+        "settings": {
+          "required": "True"
+        }
+      }
+    ],
+    "evaluation/20261005_multianchor_full_vina.py": [
+      {
+        "line": 441,
+        "arguments": [
+          "'--work_dir'"
+        ],
+        "settings": {
+          "required": "True"
+        }
+      },
+      {
+        "line": 442,
+        "arguments": [
+          "'--out_dir'"
+        ],
+        "settings": {
+          "required": "True"
+        }
+      },
+      {
+        "line": 443,
+        "arguments": [
+          "'--expect_pockets'"
+        ],
+        "settings": {
+          "type": "int",
+          "required": "True"
+        }
+      },
+      {
+        "line": 444,
+        "arguments": [
+          "'--expect_generated'"
+        ],
+        "settings": {
+          "type": "int",
+          "required": "True"
+        }
+      },
+      {
+        "line": 447,
+        "arguments": [
+          "'--dataset_dir'"
+        ],
+        "settings": {
+          "required": "True"
+        }
+      },
+      {
+        "line": 448,
+        "arguments": [
+          "'--vina_exe'"
+        ],
+        "settings": {
+          "default": "'~/vina/vina_1.2.7_linux_x86_64'"
+        }
+      },
+      {
+        "line": 449,
+        "arguments": [
+          "'--obabel_exe'"
+        ],
+        "settings": {
+          "default": "'obabel'"
+        }
+      },
+      {
+        "line": 450,
+        "arguments": [
+          "'--cpu'"
+        ],
+        "settings": {
+          "type": "int",
+          "default": "10"
+        }
+      },
+      {
+        "line": 451,
+        "arguments": [
+          "'--dock_timeout'"
+        ],
+        "settings": {
+          "type": "float",
+          "default": "600.0"
+        }
+      },
+      {
+        "line": 452,
+        "arguments": [
+          "'--conversion_timeout'"
+        ],
+        "settings": {
+          "type": "float",
+          "default": "600.0"
+        }
+      },
+      {
+        "line": 453,
+        "arguments": [
+          "'--report_interval'"
+        ],
+        "settings": {
+          "type": "float",
+          "default": "60.0"
+        }
+      },
+      {
+        "line": 454,
+        "arguments": [
+          "'--resume'"
+        ],
+        "settings": {
+          "action": "'store_true'"
+        }
+      },
+      {
+        "line": 455,
+        "arguments": [
+          "'--retry_failed'"
+        ],
+        "settings": {
+          "action": "'store_true'"
+        }
+      }
+    ],
+    "evaluation/20261005_vina_precision_frozen.py": [
+      {
+        "line": 208,
+        "arguments": [
+          "'--dataset_dir'"
+        ],
+        "settings": {
+          "required": "True"
+        }
+      },
+      {
+        "line": 209,
+        "arguments": [
+          "'--outdir'"
+        ],
+        "settings": {
+          "required": "True"
+        }
+      },
+      {
+        "line": 210,
+        "arguments": [
+          "'--expect_tasks'"
+        ],
+        "settings": {
+          "type": "int",
+          "required": "True"
+        }
+      },
+      {
+        "line": 211,
+        "arguments": [
+          "'--expect_failed'"
+        ],
+        "settings": {
+          "type": "int",
+          "required": "True"
+        }
+      },
+      {
+        "line": 212,
+        "arguments": [
+          "'--original_script'"
+        ],
+        "settings": {
+          "default": "str(Path(__file__).with_name(ORIGINAL_NAME))"
+        }
+      }
+    ],
+    "evaluation/20261005_vina_protocol_frozen.py": [
+      {
+        "line": 499,
+        "arguments": [
+          "'--work_dir'"
+        ],
+        "settings": {
+          "required": "True"
+        }
+      },
+      {
+        "line": 500,
+        "arguments": [
+          "'--out_dir'"
+        ],
+        "settings": {
+          "required": "True"
+        }
+      },
+      {
+        "line": 501,
+        "arguments": [
+          "'--expect_pockets'"
+        ],
+        "settings": {
+          "type": "int",
+          "required": "True"
+        }
+      },
+      {
+        "line": 502,
+        "arguments": [
+          "'--expect_generated'"
+        ],
+        "settings": {
+          "type": "int",
+          "required": "True"
+        }
+      },
+      {
+        "line": 505,
+        "arguments": [
+          "'--dataset_dir'"
+        ],
+        "settings": {
+          "required": "True"
+        }
+      },
+      {
+        "line": 506,
+        "arguments": [
+          "'--outdir'"
+        ],
+        "settings": {
+          "default": "''"
+        }
+      },
+      {
+        "line": 507,
+        "arguments": [
+          "'--vina_exe'"
+        ],
+        "settings": {
+          "default": "'~/vina/vina_1.2.7_linux_x86_64'"
+        }
+      },
+      {
+        "line": 508,
+        "arguments": [
+          "'--obabel_exe'"
+        ],
+        "settings": {
+          "default": "'obabel'"
+        }
+      },
+      {
+        "line": 509,
+        "arguments": [
+          "'--box_size'"
+        ],
+        "settings": {
+          "type": "float",
+          "default": "20.0"
+        }
+      },
+      {
+        "line": 510,
+        "arguments": [
+          "'--exhaustiveness'"
+        ],
+        "settings": {
+          "type": "int",
+          "default": "8"
+        }
+      },
+      {
+        "line": 511,
+        "arguments": [
+          "'--cpu'"
+        ],
+        "settings": {
+          "type": "int",
+          "default": "10"
+        }
+      },
+      {
+        "line": 512,
+        "arguments": [
+          "'--seed'"
+        ],
+        "settings": {
+          "type": "int",
+          "default": "42"
+        }
+      },
+      {
+        "line": 513,
+        "arguments": [
+          "'--dock_timeout'"
+        ],
+        "settings": {
+          "type": "float",
+          "default": "600.0"
+        }
+      },
+      {
+        "line": 514,
+        "arguments": [
+          "'--conversion_timeout'"
+        ],
+        "settings": {
+          "type": "float",
+          "default": "600.0"
+        }
+      },
+      {
+        "line": 515,
+        "arguments": [
+          "'--resume'"
+        ],
+        "settings": {
+          "action": "'store_true'"
+        }
+      }
+    ],
+    "building_blocks/20261030_singleblock.py": [
+      {
+        "line": 220,
+        "arguments": [
+          "'--work-dir'"
+        ],
+        "settings": {
+          "required": "True"
+        }
+      },
+      {
+        "line": 221,
+        "arguments": [
+          "'--baseline-work'"
+        ],
+        "settings": {
+          "required": "True"
+        }
+      },
+      {
+        "line": 223,
+        "arguments": [
+          "'--gpu'"
+        ],
+        "settings": {
+          "default": "'5'"
+        }
+      },
+      {
+        "line": 223,
+        "arguments": [
+          "'--ckpt'"
+        ],
+        "settings": {
+          "default": "'/nvme/zhaosh/runs/flow_v2_spindr_10A/final_step_00700000.pt'"
+        }
+      }
+    ],
+    "evaluation/20261030_singleblock_vina.py": [
+      {
+        "line": 238,
+        "arguments": [
+          "'--work-dir'"
+        ],
+        "settings": {
+          "required": "True"
+        }
+      },
+      {
+        "line": 238,
+        "arguments": [
+          "'--out-dir'"
+        ],
+        "settings": {
+          "required": "True"
+        }
+      },
+      {
+        "line": 239,
+        "arguments": [
+          "'--expect-pockets'"
+        ],
+        "settings": {
+          "type": "int",
+          "default": "93"
+        }
+      },
+      {
+        "line": 239,
+        "arguments": [
+          "'--expect-generated'"
+        ],
+        "settings": {
+          "type": "int",
+          "default": "7959"
+        }
+      },
+      {
+        "line": 241,
+        "arguments": [
+          "'--dataset-dir'"
+        ],
+        "settings": {
+          "required": "True"
+        }
+      },
+      {
+        "line": 242,
+        "arguments": [
+          "'--vina-exe'"
+        ],
+        "settings": {
+          "default": "'~/vina/vina_1.2.7_linux_x86_64'"
+        }
+      },
+      {
+        "line": 242,
+        "arguments": [
+          "'--obabel-exe'"
+        ],
+        "settings": {
+          "default": "'obabel'"
+        }
+      },
+      {
+        "line": 243,
+        "arguments": [
+          "'--cpu'"
+        ],
+        "settings": {
+          "type": "int",
+          "default": "10"
+        }
+      },
+      {
+        "line": 245,
+        "arguments": [
+          "'--resume'"
+        ],
+        "settings": {
+          "action": "'store_true'"
+        }
+      },
+      {
+        "line": 245,
+        "arguments": [
+          "'--retry-failed'"
+        ],
+        "settings": {
+          "action": "'store_true'"
+        }
+      },
+      {
+        "line": 246,
+        "arguments": [
+          "'--dataset-dir'"
+        ],
+        "settings": {
+          "required": "True"
+        }
+      },
+      {
+        "line": 247,
+        "arguments": [
+          "'--dataset-dir'"
+        ],
+        "settings": {
+          "required": "True"
+        }
+      },
+      {
+        "line": 244,
+        "arguments": [
+          "'--' + name"
+        ],
+        "settings": {
+          "type": "float",
+          "default": "value"
+        }
+      }
+    ],
+    "evaluation/20261102_paired_brsa.py": [
+      {
+        "line": 218,
+        "arguments": [
+          "'--vendor-dir'"
+        ],
+        "settings": {
+          "default": "str(Path(__file__).resolve().parent / '20261102_brsa_vendor')"
+        }
+      },
+      {
+        "line": 219,
+        "arguments": [
+          "'--search-root'"
+        ],
+        "settings": {
+          "default": "'/nvme/zhaosh/runs'"
+        }
+      },
+      {
+        "line": 220,
+        "arguments": [
+          "'--single-dir'"
+        ],
+        "settings": {}
+      },
+      {
+        "line": 220,
+        "arguments": [
+          "'--double-dir'"
+        ],
+        "settings": {}
+      },
+      {
+        "line": 220,
+        "arguments": [
+          "'--out-dir'"
+        ],
+        "settings": {
+          "default": "'/nvme/zhaosh/runs/paired_brsa_20261102'"
+        }
+      },
+      {
+        "line": 221,
+        "arguments": [
+          "'--status'"
+        ],
+        "settings": {
+          "action": "'store_true'"
+        }
+      }
+    ],
+    "evaluation/20261102_paired_ra.py": [
+      {
+        "line": 218,
+        "arguments": [
+          "'--vendor-dir'"
+        ],
+        "settings": {
+          "default": "str(Path(__file__).resolve().parent / '20261102_ra_vendor')"
+        }
+      },
+      {
+        "line": 219,
+        "arguments": [
+          "'--search-root'"
+        ],
+        "settings": {
+          "default": "'/nvme/zhaosh/runs'"
+        }
+      },
+      {
+        "line": 220,
+        "arguments": [
+          "'--single-dir'"
+        ],
+        "settings": {}
+      },
+      {
+        "line": 220,
+        "arguments": [
+          "'--double-dir'"
+        ],
+        "settings": {}
+      },
+      {
+        "line": 220,
+        "arguments": [
+          "'--out-dir'"
+        ],
+        "settings": {
+          "default": "'/nvme/zhaosh/runs/paired_ra_20261102'"
+        }
+      },
+      {
+        "line": 221,
+        "arguments": [
+          "'--status'"
+        ],
+        "settings": {
+          "action": "'store_true'"
+        }
+      },
+      {
+        "line": 221,
+        "arguments": [
+          "'--preflight'"
+        ],
+        "settings": {
+          "action": "'store_true'"
+        }
+      }
+    ],
+    "evaluation/20261102_paired_sa_v2.py": [
+      {
+        "line": 226,
+        "arguments": [
+          "'--scorer-script'"
+        ],
+        "settings": {
+          "default": "'/nvme/zhaosh/code/druglikeness_eval/score_druglikeness.py'"
+        }
+      },
+      {
+        "line": 227,
+        "arguments": [
+          "'--sascorer-dir'"
+        ],
+        "settings": {}
+      },
+      {
+        "line": 227,
+        "arguments": [
+          "'--search-root'"
+        ],
+        "settings": {
+          "default": "'/nvme/zhaosh/runs'"
+        }
+      },
+      {
+        "line": 228,
+        "arguments": [
+          "'--single-dir'"
+        ],
+        "settings": {}
+      },
+      {
+        "line": 228,
+        "arguments": [
+          "'--double-dir'"
+        ],
+        "settings": {}
+      },
+      {
+        "line": 228,
+        "arguments": [
+          "'--out-dir'"
+        ],
+        "settings": {
+          "default": "'/nvme/zhaosh/runs/paired_sa_v2_20261102'"
+        }
+      },
+      {
+        "line": 229,
+        "arguments": [
+          "'--status'"
+        ],
+        "settings": {
+          "action": "'store_true'"
+        }
+      }
+    ],
+    "evaluation/20261104_druglike_gate_audit.py": [
+      {
+        "line": 92,
+        "arguments": [
+          "'--analysis-dir'"
+        ],
+        "settings": {
+          "default": "'/nvme/zhaosh/runs/filter_audit_20261104/analysis'"
+        }
+      },
+      {
+        "line": 92,
+        "arguments": [
+          "'--out-dir'"
+        ],
+        "settings": {
+          "default": "'/nvme/zhaosh/runs/druglike_gate_audit_20261104'"
+        }
+      },
+      {
+        "line": 92,
+        "arguments": [
+          "'--allow-version-mismatch'"
+        ],
+        "settings": {
+          "action": "'store_true'",
+          "help": "'Exploratory local check only; recorded explicitly'"
+        }
+      }
+    ],
+    "evaluation/20261104_filter_audit.py": [
+      {
+        "line": 148,
+        "arguments": [
+          "'--input-dir'"
+        ],
+        "settings": {
+          "default": "str(ROOT / 'outputs/20261104_synthesis_diagnosis')"
+        }
+      },
+      {
+        "line": 148,
+        "arguments": [
+          "'--out-dir'"
+        ],
+        "settings": {
+          "default": "str(ROOT / 'outputs/20261104_filter_audit')"
+        }
+      },
+      {
+        "line": 148,
+        "arguments": [
+          "'--regions'"
+        ],
+        "settings": {}
+      }
+    ],
+    "evaluation/20261104_filter_regions66.py": [
+      {
+        "line": 138,
+        "arguments": [
+          "'--single-dir'"
+        ],
+        "settings": {
+          "default": "'/nvme/zhaosh/runs/20261030_singleblock_energy'"
+        }
+      },
+      {
+        "line": 138,
+        "arguments": [
+          "'--double-dir'"
+        ],
+        "settings": {
+          "default": "'/nvme/zhaosh/runs/20261005_multianchor_full93_energy'"
+        }
+      },
+      {
+        "line": 139,
+        "arguments": [
+          "'--out-dir'"
+        ],
+        "settings": {
+          "default": "'/nvme/zhaosh/runs/filter_regions_20261104'"
+        }
+      }
+    ],
+    "building_blocks/enamine_similarity.py": [
+      {
+        "line": 349,
+        "arguments": [
+          "'--gen_root'"
+        ],
+        "settings": {
+          "required": "True"
+        }
+      },
+      {
+        "line": 350,
+        "arguments": [
+          "'--ref'"
+        ],
+        "settings": {
+          "required": "True",
+          "help": "'参考库 .smi/.csv/.tsv/.sdf（可 .gz）'"
+        }
+      },
+      {
+        "line": 351,
+        "arguments": [
+          "'--out_dir'"
+        ],
+        "settings": {
+          "required": "True"
+        }
+      },
+      {
+        "line": 352,
+        "arguments": [
+          "'--ref_smiles_col'"
+        ],
+        "settings": {
+          "type": "int",
+          "default": "0"
+        }
+      },
+      {
+        "line": 353,
+        "arguments": [
+          "'--ref_id_col'"
+        ],
+        "settings": {
+          "type": "int",
+          "default": "1"
+        }
+      },
+      {
+        "line": 354,
+        "arguments": [
+          "'--radius'"
+        ],
+        "settings": {
+          "type": "int",
+          "default": "2"
+        }
+      },
+      {
+        "line": 355,
+        "arguments": [
+          "'--n_bits'"
+        ],
+        "settings": {
+          "type": "int",
+          "default": "2048"
+        }
+      },
+      {
+        "line": 356,
+        "arguments": [
+          "'--chunk'"
+        ],
+        "settings": {
+          "type": "int",
+          "default": "200000"
+        }
+      },
+      {
+        "line": 357,
+        "arguments": [
+          "'--max_ref'"
+        ],
+        "settings": {
+          "type": "int",
+          "default": "0"
+        }
+      },
+      {
+        "line": 358,
+        "arguments": [
+          "'--top_n'"
+        ],
+        "settings": {
+          "type": "int",
+          "default": "500"
+        }
+      },
+      {
+        "line": 359,
+        "arguments": [
+          "'--no_strip_salts'"
+        ],
+        "settings": {
+          "action": "'store_true'"
+        }
+      },
+      {
+        "line": 360,
+        "arguments": [
+          "'--use_inchikey'"
+        ],
+        "settings": {
+          "action": "'store_true'"
+        }
+      },
+      {
+        "line": 361,
+        "arguments": [
+          "'--scaffold'"
+        ],
+        "settings": {
+          "action": "'store_true'",
+          "help": "'整分子的 Murcko 骨架命中（要对每个参考分子算骨架，慢）'"
+        }
+      },
+      {
+        "line": 363,
+        "arguments": [
+          "'--fragments'"
+        ],
+        "settings": {
+          "action": "'store_true'",
+          "help": "'BRICS 片段级比较 —— 参考库是砌块时**必开**'"
+        }
+      },
+      {
+        "line": 365,
+        "arguments": [
+          "'--frag_min_heavy'"
+        ],
+        "settings": {
+          "type": "int",
+          "default": "5"
+        }
+      },
+      {
+        "line": 366,
+        "arguments": [
+          "'--rank_by'"
+        ],
+        "settings": {
+          "default": "'path_tanimoto'",
+          "choices": "['path_tversky', 'path_tanimoto', 'ecfp4_tversky', 'ecfp4_tanimoto']",
+          "help": "'片段排序用哪个指标。**默认 path_tanimoto**（Enamine 官方 API 口径）。⚠ 不要用 path_tversky 排序 —— 它在真实规模上动态范围被压扁，理由和实测数字见文件头「2026-09-15 真实数据推翻了默认口径」。'"
+        }
+      },
+      {
+        "line": 371,
+        "arguments": [
+          "'--tversky_a'"
+        ],
+        "settings": {
+          "type": "float",
+          "default": "1.0"
+        }
+      },
+      {
+        "line": 372,
+        "arguments": [
+          "'--tversky_b'"
+        ],
+        "settings": {
+          "type": "float",
+          "default": "0.0"
+        }
+      },
+      {
+        "line": 373,
+        "arguments": [
+          "'--min_onbits_path'"
+        ],
+        "settings": {
+          "type": "int",
+          "default": "25",
+          "help": "'pathFP on-bit 下界（排序用 path_* 时生效）。pathFP 位数约为 ECFP4 的 3–4 倍：苯 ECFP4 3 / path 12，哌嗪 6 / 22，吡啶 9 / 31 —— 所以阈值不能共用。'"
+        }
+      },
+      {
+        "line": 376,
+        "arguments": [
+          "'--min_onbits'"
+        ],
+        "settings": {
+          "type": "int",
+          "default": "8",
+          "help": "'片段 ECFP4 on-bit 少于这个数就标 low_info=1 —— 它的 Tversky 虚高不可信（苯只有 3 个位，对吡啶能刷到 1.000）。只标记不过滤。'"
+        }
+      },
+      {
+        "line": 379,
+        "arguments": [
+          "'--substruct'"
+        ],
+        "settings": {
+          "action": "'store_true'",
+          "help": "'做真子结构匹配（pattern-FP 无假阴性预筛 + HasSubstructMatch），产出**客观标签**而不是又一个有争议的度量。实测 3500 片段 × 110 万砌块 ≈ **1 小时**（pattern FP 另 1 分钟，内存 <0.5GB）—— 比早先纸面外推的 2.6 小时便宜得多，因为 pattern FP 预筛通过率只有 ~2%。默认找**最贴合**（重原子数最接近）的那个砌块并给出 substruct_coverage。'"
+        }
+      },
+      {
+        "line": 385,
+        "arguments": [
+          "'--substruct_fast'"
+        ],
+        "settings": {
+          "action": "'store_true'",
+          "help": "'配合 --substruct：命中第一个就停（≈0.1 小时），但记下的砌块是随意的、substruct_coverage 没有意义。只在赶时间时用。'"
+        }
+      },
+      {
+        "line": 388,
+        "arguments": [
+          "'--progress'"
+        ],
+        "settings": {
+          "type": "int",
+          "default": "1000000"
+        }
+      },
+      {
+        "line": 389,
+        "arguments": [
+          "'--frag_shard'"
+        ],
+        "settings": {
+          "default": "''",
+          "help": "'片段分片并行，格式 i/N（如 0/8）。把 3536 个片段按 i::N 切开，**每个分片独立跑全库**，互不依赖，跑完用 merge_shards.py 合并。⚠ 本脚本是**纯 CPU 单线程**（RDKit C++），GPU 用不上；想用满机器就开 N 个进程，N ≈ 空闲核数。分片模式下**跳过整分子级**（那张表在砌块参考库下本来就不该用）。'"
+        }
+      }
+    ],
+    "building_blocks/make_anchor_spec.py": [
+      {
+        "line": 160,
+        "arguments": [
+          "'--run_dir'"
+        ],
+        "settings": {
+          "required": "True",
+          "help": "'已有产出目录，含 <pocket_id>/'"
+        }
+      },
+      {
+        "line": 161,
+        "arguments": [
+          "'--out'"
+        ],
+        "settings": {
+          "required": "True",
+          "help": "'输出 spec json'"
+        }
+      },
+      {
+        "line": 162,
+        "arguments": [
+          "'--out_csv'"
+        ],
+        "settings": {
+          "default": "''",
+          "help": "'台账 csv，默认与 --out 同名 .csv'"
+        }
+      },
+      {
+        "line": 163,
+        "arguments": [
+          "'--n_frags'"
+        ],
+        "settings": {
+          "type": "int",
+          "default": "2"
+        }
+      },
+      {
+        "line": 164,
+        "arguments": [
+          "'--frag_min_atoms'"
+        ],
+        "settings": {
+          "type": "int",
+          "default": "5"
+        }
+      },
+      {
+        "line": 165,
+        "arguments": [
+          "'--frag_max_atoms'"
+        ],
+        "settings": {
+          "type": "int",
+          "default": "0",
+          "help": "'0 = 不限'"
+        }
+      },
+      {
+        "line": 166,
+        "arguments": [
+          "'--which'"
+        ],
+        "settings": {
+          "default": "'largest'",
+          "choices": "['largest', 'smallest']"
+        }
+      },
+      {
+        "line": 167,
+        "arguments": [
+          "'--pick_mode'"
+        ],
+        "settings": {
+          "default": "'first_ok'",
+          "choices": "['first_ok', 'index']",
+          "help": "'first_ok=按顺序扫到第一个能造出锚的分子（默认）；index=只用 --pick_index 指定的那一个'"
+        }
+      },
+      {
+        "line": 170,
+        "arguments": [
+          "'--pick_index'"
+        ],
+        "settings": {
+          "type": "int",
+          "default": "0",
+          "help": "'--pick_mode index 时用第几个可用分子（确定性）'"
+        }
+      },
+      {
+        "line": 172,
+        "arguments": [
+          "'--training_dir'"
+        ],
+        "settings": {
+          "default": "''"
+        }
+      },
+      {
+        "line": 173,
+        "arguments": [
+          "'--limit_pockets'"
+        ],
+        "settings": {
+          "type": "int",
+          "default": "0"
+        }
+      }
+    ],
+    "building_blocks/multianchor_validation.py": [
+      {
+        "line": 861,
+        "arguments": [
+          "'--source_run'"
+        ],
+        "settings": {
+          "required": "True"
+        }
+      },
+      {
+        "line": 862,
+        "arguments": [
+          "'--benchmark_root'"
+        ],
+        "settings": {
+          "required": "True"
+        }
+      },
+      {
+        "line": 863,
+        "arguments": [
+          "'--work_dir'"
+        ],
+        "settings": {
+          "required": "True"
+        }
+      },
+      {
+        "line": 864,
+        "arguments": [
+          "'--max_pockets'"
+        ],
+        "settings": {
+          "type": "int",
+          "default": "3"
+        }
+      },
+      {
+        "line": 865,
+        "arguments": [
+          "'--frag_min_atoms'"
+        ],
+        "settings": {
+          "type": "int",
+          "default": "5"
+        }
+      },
+      {
+        "line": 866,
+        "arguments": [
+          "'--frag_max_atoms'"
+        ],
+        "settings": {
+          "type": "int",
+          "default": "12"
+        }
+      },
+      {
+        "line": 867,
+        "arguments": [
+          "'--budget_offsets'"
+        ],
+        "settings": {
+          "default": "'-2,0,2'"
+        }
+      },
+      {
+        "line": 868,
+        "arguments": [
+          "'--source_gate_mode'"
+        ],
+        "settings": {
+          "choices": "('old', 'off')",
+          "default": "'old'",
+          "help": "'old: source must pass tier-0 old gate; off: accept structurally usable ungated source'"
+        }
+      },
+      {
+        "line": 870,
+        "arguments": [
+          "'--second_gate_mode'"
+        ],
+        "settings": {
+          "choices": "('old', 'off')",
+          "default": "'old'",
+          "help": "'old: reject during second-stage sampling; off: measure old gate only after sampling'"
+        }
+      },
+      {
+        "line": 872,
+        "arguments": [
+          "'--allow_legacy_source_without_gate_metadata'"
+        ],
+        "settings": {
+          "action": "'store_true'",
+          "help": "'Explicitly accept a legacy source CSV lacking druglike_gate; recorded as unverified'"
+        }
+      },
+      {
+        "line": 886,
+        "arguments": [
+          "'--work_dir'"
+        ],
+        "settings": {
+          "required": "True"
+        }
+      },
+      {
+        "line": 887,
+        "arguments": [
+          "'--clash_scale'"
+        ],
+        "settings": {
+          "type": "float",
+          "default": "0.65"
+        }
+      },
+      {
+        "line": 890,
+        "arguments": [
+          "'--work_dir'"
+        ],
+        "settings": {
+          "required": "True"
+        }
+      },
+      {
+        "line": 891,
+        "arguments": [
+          "'--vina_exe'"
+        ],
+        "settings": {
+          "default": "''"
+        }
+      },
+      {
+        "line": 892,
+        "arguments": [
+          "'--vina_root'"
+        ],
+        "settings": {
+          "default": "'/nvme/zhaosh/vina'"
+        }
+      },
+      {
+        "line": 893,
+        "arguments": [
+          "'--obabel_exe'"
+        ],
+        "settings": {
+          "default": "'obabel'"
+        }
+      },
+      {
+        "line": 894,
+        "arguments": [
+          "'--score_output'"
+        ],
+        "settings": {
+          "default": "''",
+          "help": "'New output directory; allows retrying only the scoring step'"
+        }
+      },
+      {
+        "line": 877,
+        "arguments": [
+          "'--work_dir'"
+        ],
+        "settings": {
+          "required": "True"
+        }
+      },
+      {
+        "line": 878,
+        "arguments": [
+          "'--ckpt'"
+        ],
+        "settings": {
+          "required": "True"
+        }
+      },
+      {
+        "line": 879,
+        "arguments": [
+          "'--target_valid'"
+        ],
+        "settings": {
+          "type": "int",
+          "default": "20"
+        }
+      },
+      {
+        "line": 880,
+        "arguments": [
+          "'--max_rounds'"
+        ],
+        "settings": {
+          "type": "int",
+          "default": "200"
+        }
+      },
+      {
+        "line": 881,
+        "arguments": [
+          "'--seed'"
+        ],
+        "settings": {
+          "type": "int",
+          "default": "42"
+        }
+      },
+      {
+        "line": 883,
+        "arguments": [
+          "'--offset'"
+        ],
+        "settings": {
+          "type": "int",
+          "required": "True"
+        }
+      }
+    ],
+    "building_blocks/replace_enamine_anchors.py": [
+      {
+        "line": 359,
+        "arguments": [
+          "'--self_work_dir'"
+        ],
+        "settings": {
+          "required": "True"
+        }
+      },
+      {
+        "line": 360,
+        "arguments": [
+          "'--enamine_sdf'"
+        ],
+        "settings": {
+          "required": "True"
+        }
+      },
+      {
+        "line": 361,
+        "arguments": [
+          "'--out_work_dir'"
+        ],
+        "settings": {
+          "required": "True"
+        }
+      },
+      {
+        "line": 362,
+        "arguments": [
+          "'--top_k'"
+        ],
+        "settings": {
+          "type": "int",
+          "default": "80"
+        }
+      },
+      {
+        "line": 363,
+        "arguments": [
+          "'--max_geometry_attempts'"
+        ],
+        "settings": {
+          "type": "int",
+          "default": "30",
+          "help": "'Topology-compatible candidates allowed to enter 3D embedding'"
+        }
+      },
+      {
+        "line": 365,
+        "arguments": [
+          "'--min_similarity'"
+        ],
+        "settings": {
+          "type": "float",
+          "default": "0.0",
+          "help": "'Optional path-Tanimoto floor; full graph/interface/pose checks remain mandatory'"
+        }
+      },
+      {
+        "line": 367,
+        "arguments": [
+          "'--max_rmsd'"
+        ],
+        "settings": {
+          "type": "float",
+          "default": "1.5"
+        }
+      },
+      {
+        "line": 368,
+        "arguments": [
+          "'--max_size_delta'"
+        ],
+        "settings": {
+          "type": "int",
+          "default": "2",
+          "help": "'Maximum heavy-atom difference per replacement core'"
+        }
+      },
+      {
+        "line": 370,
+        "arguments": [
+          "'--clash_scale'"
+        ],
+        "settings": {
+          "type": "float",
+          "default": "0.65"
+        }
+      },
+      {
+        "line": 371,
+        "arguments": [
+          "'--max_anchor_clash_atoms'"
+        ],
+        "settings": {
+          "type": "int",
+          "default": "0"
+        }
+      },
+      {
+        "line": 372,
+        "arguments": [
+          "'--n_conformers'"
+        ],
+        "settings": {
+          "type": "int",
+          "default": "4"
+        }
+      },
+      {
+        "line": 373,
+        "arguments": [
+          "'--max_ref'"
+        ],
+        "settings": {
+          "type": "int",
+          "default": "0",
+          "help": "'Only for development; nonzero output marked incomplete'"
+        }
+      },
+      {
+        "line": 374,
+        "arguments": [
+          "'--seed'"
+        ],
+        "settings": {
+          "type": "int",
+          "default": "42"
+        }
+      }
+    ],
+    "building_blocks/replace_enamine_pool.py": [
+      {
+        "line": 440,
+        "arguments": [
+          "'--self_work_dir'"
+        ],
+        "settings": {
+          "required": "True"
+        }
+      },
+      {
+        "line": 441,
+        "arguments": [
+          "'--enamine_sdf'"
+        ],
+        "settings": {
+          "required": "True"
+        }
+      },
+      {
+        "line": 442,
+        "arguments": [
+          "'--out_work_dir'"
+        ],
+        "settings": {
+          "required": "True"
+        }
+      },
+      {
+        "line": 443,
+        "arguments": [
+          "'--frag_min_atoms'"
+        ],
+        "settings": {
+          "type": "int",
+          "default": "4"
+        }
+      },
+      {
+        "line": 444,
+        "arguments": [
+          "'--frag_max_atoms'"
+        ],
+        "settings": {
+          "type": "int",
+          "default": "14"
+        }
+      },
+      {
+        "line": 445,
+        "arguments": [
+          "'--interface_policy'"
+        ],
+        "settings": {
+          "choices": "('single_only', 'collapse')",
+          "default": "'collapse'",
+          "help": "'Collapse multi-interface sources to one bridge-connected site per block'"
+        }
+      },
+      {
+        "line": 447,
+        "arguments": [
+          "'--max_variants_per_pocket'"
+        ],
+        "settings": {
+          "type": "int",
+          "default": "40",
+          "help": "'After enumerating all sources/pairs, evenly sample this many per pocket; 0 scans all'"
+        }
+      },
+      {
+        "line": 449,
+        "arguments": [
+          "'--top_k'"
+        ],
+        "settings": {
+          "type": "int",
+          "default": "200"
+        }
+      },
+      {
+        "line": 450,
+        "arguments": [
+          "'--max_geometry_attempts'"
+        ],
+        "settings": {
+          "type": "int",
+          "default": "30",
+          "help": "'Maximum topology-compatible candidates embedded per source fragment'"
+        }
+      },
+      {
+        "line": 452,
+        "arguments": [
+          "'--min_similarity'"
+        ],
+        "settings": {
+          "type": "float",
+          "default": "0.0"
+        }
+      },
+      {
+        "line": 453,
+        "arguments": [
+          "'--max_rmsd'"
+        ],
+        "settings": {
+          "type": "float",
+          "default": "2.0"
+        }
+      },
+      {
+        "line": 454,
+        "arguments": [
+          "'--max_size_delta'"
+        ],
+        "settings": {
+          "type": "int",
+          "default": "3"
+        }
+      },
+      {
+        "line": 455,
+        "arguments": [
+          "'--clash_scale'"
+        ],
+        "settings": {
+          "type": "float",
+          "default": "0.65"
+        }
+      },
+      {
+        "line": 456,
+        "arguments": [
+          "'--max_anchor_clash_atoms'"
+        ],
+        "settings": {
+          "type": "int",
+          "default": "0"
+        }
+      },
+      {
+        "line": 457,
+        "arguments": [
+          "'--n_conformers'"
+        ],
+        "settings": {
+          "type": "int",
+          "default": "4"
+        }
+      },
+      {
+        "line": 458,
+        "arguments": [
+          "'--max_ref'"
+        ],
+        "settings": {
+          "type": "int",
+          "default": "0",
+          "help": "'Must remain 0; partial stock scans cannot estimate pocket coverage'"
+        }
+      },
+      {
+        "line": 460,
+        "arguments": [
+          "'--seed'"
+        ],
+        "settings": {
+          "type": "int",
+          "default": "42"
+        }
+      }
+    ],
+    "building_blocks/self_anchor_fidelity.py": [
+      {
+        "line": 139,
+        "arguments": [
+          "'--run_dir'"
+        ],
+        "settings": {
+          "required": "True"
+        }
+      },
+      {
+        "line": 140,
+        "arguments": [
+          "'--spec'"
+        ],
+        "settings": {
+          "required": "True"
+        }
+      },
+      {
+        "line": 141,
+        "arguments": [
+          "'--out_csv'"
+        ],
+        "settings": {
+          "default": "''"
+        }
+      },
+      {
+        "line": 142,
+        "arguments": [
+          "'--tol'"
+        ],
+        "settings": {
+          "type": "float",
+          "default": "0.001"
+        }
+      }
+    ],
+    "evaluation/score_druglikeness.py": [
+      {
+        "line": 236,
+        "arguments": [
+          "'--benchmark_dir'"
+        ],
+        "settings": {
+          "required": "True"
+        }
+      },
+      {
+        "line": 237,
+        "arguments": [
+          "'--output_dir'"
+        ],
+        "settings": {
+          "required": "True"
+        }
+      },
+      {
+        "line": 238,
+        "arguments": [
+          "'--pattern'"
+        ],
+        "settings": {
+          "default": "'mol_*.sdf'"
+        }
+      },
+      {
+        "line": 239,
+        "arguments": [
+          "'--sascorer_dir'"
+        ],
+        "settings": {
+          "default": "None"
+        }
+      },
+      {
+        "line": 240,
+        "arguments": [
+          "'--quiet'"
+        ],
+        "settings": {
+          "action": "'store_true'"
+        }
+      }
+    ]
+  }
+}

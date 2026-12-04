@@ -1,0 +1,427 @@
+{
+  "format": 1,
+  "basis": "downloaded server code; not a live-server verification",
+  "source_files_are_unmodified": true,
+  "files": [
+    {
+      "source": "CovaGen-main/CovaGen_uncond_cond/training/optdiffusion/ablate_chemprior.py",
+      "path": "evaluation/ablate_chemprior.py",
+      "sha256": "cb1577766c13a9ddb8edca7aedfcd26dc9a043428549a70ecd5ef04fe5636988",
+      "bytes": 884
+    },
+    {
+      "source": "CovaGen-main/CovaGen_uncond_cond/training/optdiffusion/ablate_modules.py",
+      "path": "evaluation/ablate_modules.py",
+      "sha256": "1d3dc723c7a56bc230fcc6271196e508ae765e4be28f9da70d283c65c4196ac2",
+      "bytes": 8478
+    },
+    {
+      "source": "CovaGen-main/CovaGen_uncond_cond/training/optdiffusion/agg_chemprior_ablation.py",
+      "path": "evaluation/agg_chemprior_ablation.py",
+      "sha256": "6ab63e33eedbb79f8dbb2dc05428661bf8ebc22f57499d37dbaf25b8311d0a06",
+      "bytes": 8080
+    },
+    {
+      "source": "CovaGen-main/CovaGen_uncond_cond/training/optdiffusion/anchor_graph_reconstruct.py",
+      "path": "building_blocks/anchor_graph_reconstruct.py",
+      "sha256": "4faa89accc2507b9d0773d59ef161319359f23aac34d2cc3068fa09c4d04bd2f",
+      "bytes": 12310
+    },
+    {
+      "source": "CovaGen-main/CovaGen_uncond_cond/training/optdiffusion/anchor_sample.py",
+      "path": "building_blocks/anchor_sample.py",
+      "sha256": "c18f07a08fdfe57047e580c69300670c0cb581f778a5f15d048c8a6ae434f202",
+      "bytes": 32670
+    },
+    {
+      "source": "CovaGen-main/CovaGen_uncond_cond/training/optdiffusion/build_spindr_lmdb.py",
+      "path": "dataset/build_spindr_lmdb.py",
+      "sha256": "49059b13b5c75a18cb6367bb56e73ac5be147e807684fb5d7cdb75a4f31cf921",
+      "bytes": 6592
+    },
+    {
+      "source": "CovaGen-main/CovaGen_uncond_cond/training/optdiffusion/crossdock_dataset_v2.py",
+      "path": "dataset/crossdock_dataset_v2.py",
+      "sha256": "8901a208c8b488e0a92d75a9deba319c1fb45a4938c2d1af222fd767ea5e4b08",
+      "bytes": 11761
+    },
+    {
+      "source": "CovaGen-main/CovaGen_uncond_cond/training/optdiffusion/eval_chemprior_ablation.sh",
+      "path": "configs/server_launchers/eval_chemprior_ablation.sh",
+      "sha256": "93a4c8295ef2625c4748754580390374687107e341c88526e20172e7904e17a3",
+      "bytes": 2878
+    },
+    {
+      "source": "CovaGen-main/CovaGen_uncond_cond/training/optdiffusion/eval_chemprior_ablation_gated.sh",
+      "path": "configs/server_launchers/eval_chemprior_ablation_gated.sh",
+      "sha256": "fbb2a50bcd19c9c63a29f82177f552a3f587b6e8eafb5a06428f5f0130a112a9",
+      "bytes": 6114
+    },
+    {
+      "source": "CovaGen-main/CovaGen_uncond_cond/training/optdiffusion/ff_relax_sdf.py",
+      "path": "evaluation/ff_relax_sdf.py",
+      "sha256": "cb5dec5e770ab88134cced297b1641ae991f52ed2ad4f98df2bb5dbe602e3f04",
+      "bytes": 6168
+    },
+    {
+      "source": "CovaGen-main/CovaGen_uncond_cond/training/optdiffusion/flow_matching_v2.py",
+      "path": "models/flow_matching_v2.py",
+      "sha256": "a8257e4242c5998d3c0bd9432e5c5944e2dec90590a2d42a9748488e923e460c",
+      "bytes": 18831
+    },
+    {
+      "source": "CovaGen-main/CovaGen_uncond_cond/training/optdiffusion/leak_recheck.py",
+      "path": "dataset/leak_recheck.py",
+      "sha256": "afc46bf5b1e87fed033e2c34b81e640d5bf4352a2e8d13556b1dfaeb507b84c9",
+      "bytes": 3279
+    },
+    {
+      "source": "CovaGen-main/CovaGen_uncond_cond/training/optdiffusion/ligand_features.py",
+      "path": "utils/molecular/ligand_features.py",
+      "sha256": "fc3502d925981c54ec6c0ee6e65054c75a6c10fd6ae22f101869b7b3be0c2383",
+      "bytes": 4177
+    },
+    {
+      "source": "CovaGen-main/CovaGen_uncond_cond/training/optdiffusion/modules_v2/__init__.py",
+      "path": "models/modules_v2/__init__.py",
+      "sha256": "0e4713e22d301f2bd208679f1599f14476c74a7585a6bd637f192cfc46e06f3b",
+      "bytes": 54
+    },
+    {
+      "source": "CovaGen-main/CovaGen_uncond_cond/training/optdiffusion/modules_v2/atom_embedding.py",
+      "path": "models/modules_v2/atom_embedding.py",
+      "sha256": "1e2655bbc2f8f17304509b5c3299fcb6067a4582ba3460564db0aa4c67c6f0cf",
+      "bytes": 2075
+    },
+    {
+      "source": "CovaGen-main/CovaGen_uncond_cond/training/optdiffusion/modules_v2/equivariance_test.py",
+      "path": "models/modules_v2/equivariance_test.py",
+      "sha256": "f744fd3d4e6a85b9cb1cee8a3a55de965cd1ce0e950913049ebc17e2adcff57e",
+      "bytes": 4269
+    },
+    {
+      "source": "CovaGen-main/CovaGen_uncond_cond/training/optdiffusion/modules_v2/pocket_encoder.py",
+      "path": "models/modules_v2/pocket_encoder.py",
+      "sha256": "6ef72fcdbcd4af072294dd67aad540bec847ad4efa537ea9eb312b2b829e0129",
+      "bytes": 2637
+    },
+    {
+      "source": "CovaGen-main/CovaGen_uncond_cond/training/optdiffusion/modules_v2/rbf.py",
+      "path": "models/modules_v2/rbf.py",
+      "sha256": "e030807d2eaa513f1746a6278cf9df4962e02ac8eacbcf4044a4dffb42cde83c",
+      "bytes": 588
+    },
+    {
+      "source": "CovaGen-main/CovaGen_uncond_cond/training/optdiffusion/modules_v2/velocity_field_v2.py",
+      "path": "models/modules_v2/velocity_field_v2.py",
+      "sha256": "6620b182972634356bb1a02b5f27a47169e668a724b9de4f5e3fa1f8ebbbe083",
+      "bytes": 13655
+    },
+    {
+      "source": "CovaGen-main/CovaGen_uncond_cond/training/optdiffusion/mol_reconstruct.py",
+      "path": "utils/molecular/mol_reconstruct.py",
+      "sha256": "4b52ce515d29f23b8bd27adccfa08604ffeb9a2656692891a827336a0c54dbe1",
+      "bytes": 5096
+    },
+    {
+      "source": "CovaGen-main/CovaGen_uncond_cond/training/optdiffusion/pharm_features.py",
+      "path": "utils/molecular/pharm_features.py",
+      "sha256": "0976efa0ee279e0f25db539c1296f8e141f76014d3292a7dbdd29326c9b7ac61",
+      "bytes": 10391
+    },
+    {
+      "source": "CovaGen-main/CovaGen_uncond_cond/training/optdiffusion/pl_sample_flow_v2.py",
+      "path": "models/sampling/pl_sample_flow_v2.py",
+      "sha256": "cce65f427e28983a20e0e6d5608c1f234961e9181b0aa741a7a3c6680e5693b8",
+      "bytes": 39098
+    },
+    {
+      "source": "CovaGen-main/CovaGen_uncond_cond/training/optdiffusion/pl_train_flow_v2.py",
+      "path": "models/pl_train_flow_v2.py",
+      "sha256": "91da8c0b26a02b21cd805cc2aa8a8a3cfe1486609287ba14f803709fce08ecc2",
+      "bytes": 19751
+    },
+    {
+      "source": "CovaGen-main/CovaGen_uncond_cond/training/optdiffusion/prep_clean_split_v2.py",
+      "path": "dataset/prep_clean_split_v2.py",
+      "sha256": "b595874ba53ad5e56e6c2f1f41230f2432739130499202bc8c99a782b523576a",
+      "bytes": 5199
+    },
+    {
+      "source": "CovaGen-main/CovaGen_uncond_cond/training/optdiffusion/protein_ligand_process.py",
+      "path": "utils/molecular/protein_ligand_process.py",
+      "sha256": "5b25b18e34e7ce1a2db337a47a97635fb368e823725886ac8712d09f2e56ef42",
+      "bytes": 4953
+    },
+    {
+      "source": "CovaGen-main/CovaGen_uncond_cond/training/optdiffusion/run_benchmark.py",
+      "path": "models/sampling/run_benchmark.py",
+      "sha256": "1728dffe3e759707e277ffe8ef1d3ca3c7ccf1aba8d92d5a9d72977318946eeb",
+      "bytes": 79624
+    },
+    {
+      "source": "CovaGen-main/CovaGen_uncond_cond/training/optdiffusion/run_benchmark_ablate.py",
+      "path": "evaluation/run_benchmark_ablate.py",
+      "sha256": "4187a3d6c42e0f56714396a511f60552413b475c031f06fc9de3db3943a0da6c",
+      "bytes": 9320
+    },
+    {
+      "source": "CovaGen-main/CovaGen_uncond_cond/training/optdiffusion/spindr_dataset.py",
+      "path": "dataset/spindr_dataset.py",
+      "sha256": "69a0954f90107df351b1bc079e3248cfaa2cc220ec9fc83fc1c342f2c989a870",
+      "bytes": 1619
+    },
+    {
+      "source": "CovaGen-main/CovaGen_uncond_cond/training/optdiffusion/spindr_leak_filter.py",
+      "path": "dataset/spindr_leak_filter.py",
+      "sha256": "809565d1a07fdb8fdc1a87d052eb4ec7c0e87e315ab8603f1fd156f6225407c7",
+      "bytes": 7092
+    },
+    {
+      "source": "CovaGen-main/CovaGen_uncond_cond/training/optdiffusion/strain_energy_eval.py",
+      "path": "evaluation/strain_energy_eval.py",
+      "sha256": "aff8ceca42145d486dbf978f1a53e39db290285cb2099642796c6a528c827298",
+      "bytes": 8019
+    },
+    {
+      "source": "CovaGen-main/CovaGen_uncond_cond/training/optdiffusion/targetdiff_recon.py",
+      "path": "utils/molecular/targetdiff_recon.py",
+      "sha256": "2f7aaa7279e43bdd48de33069f22091cfbf086a71825b637ef373dff24908990",
+      "bytes": 11312
+    },
+    {
+      "source": "CovaGen-main/CovaGen_uncond_cond/training/RLutils/reward_functions.py",
+      "path": "evaluation/RLutils/reward_functions.py",
+      "sha256": "379cc128905d81c701c16341b3496c02c150e9e7905069306e902e7b93e3e5ba",
+      "bytes": 44768
+    },
+    {
+      "source": "CovaGen-main/requirements.txt",
+      "path": "configs/server_requirements.txt",
+      "sha256": "f4095f317b9b26ac3b1d27dc3f8eaace4c6aa7b3b131ddd25139852281aea9cb",
+      "bytes": 223
+    },
+    {
+      "source": "CovaGen-main/run_chemprior_ablation_v2.sh",
+      "path": "configs/server_launchers/run_chemprior_ablation_v2.sh",
+      "sha256": "b49d431592226e2f30640369e3591977ab1121277f996d327025dfbd55aa8a08",
+      "bytes": 19514
+    },
+    {
+      "source": "CovaGen-main/run_gate_full93.sh",
+      "path": "configs/server_launchers/run_gate_full93.sh",
+      "sha256": "4aa24c081f03ba21d96291936a003c3c8860d862b6f26c25d99dcd414dfe6d33",
+      "bytes": 12943
+    },
+    {
+      "source": "CovaGen-main/run_gate_replay_ab.sh",
+      "path": "configs/server_launchers/run_gate_replay_ab.sh",
+      "sha256": "4f32ccdb1cf0d64e309a9e481fd8d86ca38baa73e91873f88db20d8fc66170d9",
+      "bytes": 13128
+    },
+    {
+      "source": "CovaGen-main/tools/20260930_multianchor_vina_dock.py",
+      "path": "evaluation/20260930_multianchor_vina_dock.py",
+      "sha256": "e84aa4f25e16bb0820a327c8b334d53c75fe49438e04827389e6f5fe86050dd5",
+      "bytes": 29210
+    },
+    {
+      "source": "CovaGen-main/tools/20261002_multianchor_full.py",
+      "path": "building_blocks/20261002_multianchor_full.py",
+      "sha256": "e09f806ad5150dc9c9dc26be4b77ebbfa08406b7a50f77d9df8b7ebc00c18a16",
+      "bytes": 54451
+    },
+    {
+      "source": "CovaGen-main/tools/20261005_multianchor_full_vina.py",
+      "path": "evaluation/20261005_multianchor_full_vina.py",
+      "sha256": "32935c7eff48a7af54e57f45484807441ed7ecb1d5a48b493fa17e7c3cfa7716",
+      "bytes": 29721
+    },
+    {
+      "source": "CovaGen-main/tools/20261005_vina_precision_frozen.py",
+      "path": "evaluation/20261005_vina_precision_frozen.py",
+      "sha256": "91b6cf17aeeea188ac2d3a3c1ea96b224c050d16ccdc3bb32916f67374bce994",
+      "bytes": 12677
+    },
+    {
+      "source": "CovaGen-main/tools/20261005_vina_protocol_frozen.py",
+      "path": "evaluation/20261005_vina_protocol_frozen.py",
+      "sha256": "e84aa4f25e16bb0820a327c8b334d53c75fe49438e04827389e6f5fe86050dd5",
+      "bytes": 29210
+    },
+    {
+      "source": "CovaGen-main/tools/20261030_singleblock.py",
+      "path": "building_blocks/20261030_singleblock.py",
+      "sha256": "50988f42149a33b21e4ab914353f4bfdb1aea6d1847f51780cef5343ec5d3bbe",
+      "bytes": 16411
+    },
+    {
+      "source": "CovaGen-main/tools/20261030_singleblock_vina.py",
+      "path": "evaluation/20261030_singleblock_vina.py",
+      "sha256": "f665deed67b6bca7873350e3691d1fd28230dc2e9b34800adf7a904ae10379e5",
+      "bytes": 18215
+    },
+    {
+      "source": "CovaGen-main/tools/20261030_singleblock_vina_start156.sh",
+      "path": "evaluation/20261030_singleblock_vina_start156.sh",
+      "sha256": "a06fa07a5007818e779f0d4a4ab21e2dc202d428767e5432af43bc2427e3d95a",
+      "bytes": 992
+    },
+    {
+      "source": "CovaGen-main/tools/20261102_brsa_engine.py",
+      "path": "evaluation/20261102_brsa_engine.py",
+      "sha256": "c91ec4647faf48184ef4fb6a91c292fc9f661664b09703c4e2b8918a01e7d82e",
+      "bytes": 3116
+    },
+    {
+      "source": "CovaGen-main/tools/20261102_brsa_vendor/BRSAScore/BRSAScore.py",
+      "path": "evaluation/vendor/20261102_brsa_vendor/BRSAScore/BRSAScore.py",
+      "sha256": "9674f3c49c0885180a4f68bfe8b8d5edd208d37117a72c32730ea1538c91b323",
+      "bytes": 7145
+    },
+    {
+      "source": "CovaGen-main/tools/20261102_brsa_vendor/BRSAScore/pickle/BRScores_uspto_emolecules.pkl.gz",
+      "path": "evaluation/vendor/20261102_brsa_vendor/BRSAScore/pickle/BRScores_uspto_emolecules.pkl.gz",
+      "sha256": "526e351be982577459e43b575887229ebe313dac8326683b23cf42e3bbd9c5ce",
+      "bytes": 5912121
+    },
+    {
+      "source": "CovaGen-main/tools/20261102_brsa_vendor/BRSAScore-0.1.1.dist-info/LICENSE",
+      "path": "evaluation/vendor/20261102_brsa_vendor/BRSAScore-0.1.1.dist-info/LICENSE",
+      "sha256": "73b3c67c20c11899481aa3824a5b17593860cb0670302a45c26f1f6623d470ac",
+      "bytes": 1098
+    },
+    {
+      "source": "CovaGen-main/tools/20261102_brsa_vendor/BRSAScore-0.1.1.dist-info/METADATA",
+      "path": "evaluation/vendor/20261102_brsa_vendor/BRSAScore-0.1.1.dist-info/METADATA",
+      "sha256": "a13446db916b6ba45ce35a648aa8b6d3ee8a5df715eace886260f272e41e4cbe",
+      "bytes": 3468
+    },
+    {
+      "source": "CovaGen-main/tools/20261102_brsa_vendor/provenance.json",
+      "path": "evaluation/vendor/20261102_brsa_vendor/provenance.json",
+      "sha256": "8dcab628d29ddeb323cef0a52e6c35e6b731cc091bbc7987350d1848b5cfe73f",
+      "bytes": 635
+    },
+    {
+      "source": "CovaGen-main/tools/20261102_paired_brsa.py",
+      "path": "evaluation/20261102_paired_brsa.py",
+      "sha256": "d39d0d09e341dc47f1a5e8821fd4e2f051c13a6ad8c6068541cff0776e770d9d",
+      "bytes": 12962
+    },
+    {
+      "source": "CovaGen-main/tools/20261102_paired_ra.py",
+      "path": "evaluation/20261102_paired_ra.py",
+      "sha256": "b25b6e12d980a2367061449a238d02de9002dcf58ec7a588d377e158cb1b72bd",
+      "bytes": 13148
+    },
+    {
+      "source": "CovaGen-main/tools/20261102_paired_ra_requirements.txt",
+      "path": "configs/rascore_requirements.txt",
+      "sha256": "9047146d2307b45f64e5b335cea6fb9695e42c2c80b8c2d242b68c611a784bc9",
+      "bytes": 129
+    },
+    {
+      "source": "CovaGen-main/tools/20261102_paired_sa_v2.py",
+      "path": "evaluation/20261102_paired_sa_v2.py",
+      "sha256": "352764066c534f9cfa6c4b60f3d2ef4989da7cd69ffd2fc7e7b3edde0543185b",
+      "bytes": 13703
+    },
+    {
+      "source": "CovaGen-main/tools/20261102_ra_engine.py",
+      "path": "evaluation/20261102_ra_engine.py",
+      "sha256": "63a55104211678b68873d2dd82eeddda4189885860ab48cfc55d3fb2d67da444",
+      "bytes": 2933
+    },
+    {
+      "source": "CovaGen-main/tools/20261102_ra_vendor/LICENSE",
+      "path": "evaluation/vendor/20261102_ra_vendor/LICENSE",
+      "sha256": "aea46b4b814ae55673994b8e4754ffbc25a2716e9c60abe4198b2b7258fbe41b",
+      "bytes": 1098
+    },
+    {
+      "source": "CovaGen-main/tools/20261102_ra_vendor/provenance.json",
+      "path": "evaluation/vendor/20261102_ra_vendor/provenance.json",
+      "sha256": "67b74ab3e5282d2511efa24952559e2a3323f131e8322eceae8fef3b232ff839",
+      "bytes": 529
+    },
+    {
+      "source": "CovaGen-main/tools/20261102_ra_vendor/RAscore/models/XGB_chembl_ecfp_counts/model.pkl",
+      "path": "evaluation/vendor/20261102_ra_vendor/RAscore/models/XGB_chembl_ecfp_counts/model.pkl",
+      "sha256": "7ca8461207e76ded1224f393e7bdb21973b5c6caece2a4e550e6396efe2cf9f7",
+      "bytes": 9761757
+    },
+    {
+      "source": "CovaGen-main/tools/20261102_ra_vendor/RAscore/RAscore_XGB.py",
+      "path": "evaluation/vendor/20261102_ra_vendor/RAscore/RAscore_XGB.py",
+      "sha256": "781c626d21ec1c0a22dcecb5b4fc555498fa94ebc59b709c10beb7c570339d1b",
+      "bytes": 2240
+    },
+    {
+      "source": "CovaGen-main/tools/20261102_ra_vendor/README.md",
+      "path": "evaluation/vendor/20261102_ra_vendor/README.md",
+      "sha256": "4732595e6165794634a010fbb9624c770c287424500c0efbd35e415c8191548e",
+      "bytes": 6496
+    },
+    {
+      "source": "CovaGen-main/tools/20261104_druglike_gate_audit.py",
+      "path": "evaluation/20261104_druglike_gate_audit.py",
+      "sha256": "ab61f049f4a85a7c04eec536d3e2465f3ec27ee0f5f066e8b95e816d912ddb03",
+      "bytes": 7828
+    },
+    {
+      "source": "CovaGen-main/tools/20261104_filter_audit.py",
+      "path": "evaluation/20261104_filter_audit.py",
+      "sha256": "0660e188adaf3108aae480b4c2eee99e425a070f7c3de243628fa90120e063d7",
+      "bytes": 12605
+    },
+    {
+      "source": "CovaGen-main/tools/20261104_filter_regions66.py",
+      "path": "evaluation/20261104_filter_regions66.py",
+      "sha256": "fb0bb4c8f61d75e9fba9d843b8cc3ed6754722b3cb95ec8c90d548415ae8884e",
+      "bytes": 10241
+    },
+    {
+      "source": "CovaGen-main/tools/enamine_similarity.py",
+      "path": "building_blocks/enamine_similarity.py",
+      "sha256": "57e8ac5053d3101fd44a5d03dd770acd23319b296939f10d130556a53bff92ae",
+      "bytes": 41229
+    },
+    {
+      "source": "CovaGen-main/tools/make_anchor_spec.py",
+      "path": "building_blocks/make_anchor_spec.py",
+      "sha256": "40532ec5405e15e675eb0781626d3c67964912c2c249193c6eda4038ee4d935d",
+      "bytes": 16511
+    },
+    {
+      "source": "CovaGen-main/tools/multianchor_validation.py",
+      "path": "building_blocks/multianchor_validation.py",
+      "sha256": "b1c5336b2afc28818055ca14693b1dd8fb2a778d7e20f55a1cdc51b4b5ce7996",
+      "bytes": 50526
+    },
+    {
+      "source": "CovaGen-main/tools/replace_enamine_anchors.py",
+      "path": "building_blocks/replace_enamine_anchors.py",
+      "sha256": "9f894e32ea38f9cb052463df1f0aa52343b5dd5b2cc9b8954cc9aa8e356cafd1",
+      "bytes": 24613
+    },
+    {
+      "source": "CovaGen-main/tools/replace_enamine_pool.py",
+      "path": "building_blocks/replace_enamine_pool.py",
+      "sha256": "ae97262c01ec18995af5170363d8cec9333ec2b4ca247bc075d857fdc5eb6e2c",
+      "bytes": 28949
+    },
+    {
+      "source": "CovaGen-main/tools/self_anchor_fidelity.py",
+      "path": "building_blocks/self_anchor_fidelity.py",
+      "sha256": "c0dc6d43c26cbeeb61e689b9cc323fcd5d1b6de0647ba6c46589eeda1e358056",
+      "bytes": 11016
+    },
+    {
+      "source": "druglikeness_eval/score_druglikeness.py",
+      "path": "evaluation/score_druglikeness.py",
+      "sha256": "e69dcc03ccc170561a98903e146eebf01c7cf7d32c2fff912065e3d35287719c",
+      "bytes": 10658
+    }
+  ]
+}

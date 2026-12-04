@@ -1,0 +1,10 @@
+{
+  "commit": "cb77db503ee5cbf0e8bb8963df6e5b76b3a94f06",
+  "repo": "https://github.com/reymond-group/RAscore",
+  "files": {
+    "RAscore/RAscore_XGB.py": "781c626d21ec1c0a22dcecb5b4fc555498fa94ebc59b709c10beb7c570339d1b",
+    "RAscore/models/XGB_chembl_ecfp_counts/model.pkl": "7ca8461207e76ded1224f393e7bdb21973b5c6caece2a4e550e6396efe2cf9f7",
+    "LICENSE": "aea46b4b814ae55673994b8e4754ffbc25a2716e9c60abe4198b2b7258fbe41b",
+    "README.md": "4732595e6165794634a010fbb9624c770c287424500c0efbd35e415c8191548e"
+  }
+}
