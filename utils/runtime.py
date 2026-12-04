@@ -1,9 +1,3 @@
-"""Restore original relative paths without editing any server-source bytes.
-
-The classified source files remain the editable source of truth. A hash-checked
-runtime copy preserves dynamic imports and frozen dependency path/hash keys.
-No data, model inference or remote connection is performed during preparation.
-"""
 from pathlib import Path
 import hashlib
 import json

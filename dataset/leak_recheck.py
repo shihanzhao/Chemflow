@@ -1,7 +1,6 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
-"""ChemPrior 调参后 leak 复诊(§1.10)：t=0.5 固定，比 alpha_pharm 正常 vs 置零 的 L_atype。
-ΔL_atype≈0 → 无 leak(full4 是 +0.02)；回到 +2.29 → pharm→atype 泄漏激活, 此 finetune 作废。"""
+
 import argparse, types, torch
 from torch.utils.data import DataLoader
 from optdiffusion.pl_train_flow_v2 import build_model

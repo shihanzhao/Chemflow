@@ -1,6 +1,6 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
-"""造"关化学先验"ckpt：把 alpha_pharm(可选连 alpha_dist)置零，另存。"""
+
 import argparse, torch
 
 def main():

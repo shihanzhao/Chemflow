@@ -1,14 +1,3 @@
-"""Ligand atom-level feature extraction from RDKit Mol.
-
-Per architecture_spec_v1.0 §2.1:
-  atom_type ∈ [0, 10):  C, N, O, F, P, S, Cl, Br, I, Other
-  bond_type ∈ [0, 5):   none, single, double, triple, aromatic   (pairwise N_l × N_l)
-  pharm     ∈ [0, 7):   HBA, HBD, HPB, POS, NEG, AROM, None       (soft labels)
-
-All extraction is online from a RDKit Mol with a 3D conformer.
-No SMILES / VAE path — atom-space throughout.
-"""
-
 import os
 from typing import Dict, Tuple
 
@@ -17,12 +6,12 @@ import torch
 from rdkit import Chem, RDConfig
 from rdkit.Chem import AllChem, ChemicalFeatures
 
-# ── Atom type table (10 classes) ────────────────────────────────────────────
+
 ATOM_TYPES = ["C", "N", "O", "F", "P", "S", "Cl", "Br", "I", "Other"]
 ATOM_TYPE_TO_IDX = {s: i for i, s in enumerate(ATOM_TYPES)}
-N_ATOM_TYPES = len(ATOM_TYPES)  # 10
+N_ATOM_TYPES = len(ATOM_TYPES)
 
-# ── Bond type table (5 classes) ─────────────────────────────────────────────
+
 BOND_TYPE_TO_IDX = {
     Chem.BondType.SINGLE: 1,
     Chem.BondType.DOUBLE: 2,
@@ -31,7 +20,7 @@ BOND_TYPE_TO_IDX = {
 }
 N_BOND_TYPES = 5
 
-# ── Pharm classes (7 = 6 + None) ────────────────────────────────────────────
+
 PHARM_HBA, PHARM_HBD, PHARM_HPB, PHARM_POS, PHARM_NEG, PHARM_AROM, PHARM_NONE = range(7)
 N_PHARM = 7
 
@@ -61,7 +50,7 @@ def atom_symbol_to_idx(sym: str) -> int:
 
 
 def extract_ligand_features(mol: Chem.Mol, mean_center: bool = True) -> Dict[str, torch.Tensor]:
-    """Extract atom-level features from a RDKit Mol with a 3D conformer."""
+
     if mol is None:
         raise ValueError("Mol is None")
     if mol.GetNumConformers() == 0:
@@ -114,6 +103,6 @@ def extract_ligand_features(mol: Chem.Mol, mean_center: bool = True) -> Dict[str
 
 
 def pocket_pharm_to_7class(pharm_6: torch.Tensor) -> torch.Tensor:
-    """Extend pocket [N,6] multi-hot to [N,7] soft labels with None column."""
+
     no_pharm = (pharm_6.sum(dim=-1) == 0).float().unsqueeze(-1)
     return torch.cat([pharm_6, no_pharm], dim=-1)

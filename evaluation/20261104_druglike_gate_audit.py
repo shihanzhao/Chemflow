@@ -1,4 +1,4 @@
-"""Apply production tier-0 druglike gate to all frozen scored products, on CPU."""
+"""Post-generation drug-likeness filtering."""
 import argparse,ast,collections,csv,hashlib,json,statistics,sys
 from pathlib import Path
 from types import SimpleNamespace
@@ -26,7 +26,7 @@ def load_gate():
 def judge(smi,gate):
     m=Chem.MolFromSmiles(smi)
     require(m is not None,'Input scored SMILES cannot be read')
-    # Use the authoritative function for the decision, independently expose reasons.
+
     passed=bool(gate(m,SimpleNamespace(**PARAMS),0))
     m=Chem.RemoveHs(m);Chem.SanitizeMol(m)
     aromatic=sum(all(m.GetAtomWithIdx(i).GetIsAromatic() for i in r) for r in m.GetRingInfo().AtomRings())

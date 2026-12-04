@@ -1,4 +1,3 @@
-"""Launch the unchanged server run_benchmark implementation."""
 import sys
 from utils.runtime import execute
 

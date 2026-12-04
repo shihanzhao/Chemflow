@@ -1,19 +1,6 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
-"""score_druglikeness.py — 对 93-pocket benchmark SDF 计算类药五指标
-==============================================================
-指标:
-  Lipinski (0~5 整数)  : MW<=500, LogP<=5, HBA<=10, HBD<=5, TPSA<=140 各 +1
-  SA       (0~1)      : sa_norm = (10 - sascorer.calculateScore) / 9
-  LogP                 : Crippen.MolLogP 原始值
-  QED                  : rdkit.Chem.QED.qed
-聚合: 两套口径同时给
-  per_pocket_means : 先 pocket 内 mean, 再对 93 个 pocket-mean 求 mean/var
-  pooled_all       : 把所有 valid mol 合并成一池求 mean/var
-方差均用样本方差 (ddof=1). sanitize fail 直接 skip.
-SDF 读取强制 removeHs=True (sascorer 用 Morgan fp 比对 fragment 库,
-显式 H 会让 atom-env hash 全部错位; baseline 都按 heavy-atom-only 计算).
-"""
+
 from __future__ import annotations
 import argparse, csv, os, sys, math
 from pathlib import Path

@@ -1,121 +1,6 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
-"""门控后分子 vs Enamine 参考库：相似性比较（片段级为主）。
 
-**任务口径（2026-09-12 定死）**
-  · 比的是**分子片段**，不是整分子 —— 师兄原话 building block。
-  · **越相似越好**，主产物是按相似度降序的名单。
-
-**指纹用 Enamine 自己的口径（2026-09-12 查证，不要再换）**
---------------------------------------------------
-Enamine 官方 REAL Space API 文档明写：
-  "Both stages — synthon selection and the final product filter — use the **RDKit path fingerprint**"
-  Tanimoto，synthon 层默认阈值 0.5，产物层用 `filter.fp_sim`；且"It encodes no stereochemistry"。
-所以本脚本**两种指纹都算**：pathFP（Enamine 口径）+ ECFP4（SBDD 论文通用口径）。
-实测参考侧开销 ECFP4 0.014 / pathFP 0.179 / 两个都算 0.194 ms/分子 → 283 万砌块 9.2 分钟，付得起。
-
-**为什么片段级要 Tversky 而不是 Tanimoto（跨尺寸）**
---------------------------------------------------
-砌块按 Enamine 自己的定义 < 20 个有效重原子，我们生成的配体 20–35 重原子。
-实测上限：把一个药和**它自己身上拆下来的**片段比，ECFP4 Tanimoto 只有
-Imatinib 0.099 / Gefitinib 0.154 / Celecoxib 0.273 / Sildenafil 0.173。
-**对称的 Tanimoto 在跨尺寸比较里排的是尺寸，不是化学。**
-
-    Tversky(A,B) = c / (α·|A\\B| + β·|B\\A| + c)，α=1 β=0 → c/|A|
-    = "A 这个片段有多少被砌块 B 覆盖了" —— 只惩罚片段有而砌块没有的部分
-
-**客观选型（952 对，标签 = RDKit 的真子结构判定，不是手挑的例子）**
---------------------------------------------------
-片段取自 10 个真实药物的 BRICS 拆解，砌块池 = 片段挂常见取代基（Boc/Br/COOH/…）+ 其它片段本身。
-正例率 11.9%。
-
-    度量                              AUC     正例中位   负例中位
-    ECFP4  + Tanimoto                0.836    0.240     0.075
-    ECFP4  + Tversky(1,0)            0.962    0.667     0.182
-    pathFP + Tanimoto [Enamine 口径]  0.880    0.223     0.044
-    **pathFP + Tversky(1,0)          1.000    1.000     0.155**   ← 默认
-
-机制：path 指纹枚举线性路径，A 是 B 的子结构 ⇒ A 的每条路径都在 B 里 ⇒ Tversky 恰为 1.000。
-ECFP4 编码的是圆形环境，**邻居一被取代环境就变**，所以哌啶→N-Boc-哌啶-4-甲酸
-在 ECFP4 下只有 0.111（虽然它确实是子结构），在 pathFP 下是 1.000。
-
-⚠ **作者在此处犯过一个错，留档**：早先只拿 4 个阴性对比较 ECFP4+Tanimoto vs ECFP4+Tversky，
-  得出"Tversky 好 4 倍"。但那 4 个阴性**不含苯↛吡啶这类失败模式**；把它放进去之后
-  ECFP4+Tversky 反而是最差的（判别间隔 −0.889）。**小样本手挑对照会选出错误结论**，
-  所以才改用上面 952 对客观标签重做。
-
-🔴 **Tversky 在小而对称的片段上仍会假阳性 —— 看 n_onbits 列**
-  苯在 ECFP4 里**只有 3 个 on-bit**（六碳全等价），恰好全在吡啶里 → ECFP4 Tversky = 1.000，
-  但苯不是吡啶的子结构。pathFP 下这一对是 0.667，好一些但仍偏高。
-  **位数少 ≠ 原子少，是对称性高**，`--frag_min_heavy` 拦不住。
-  输出给了 `n_onbits` / `low_info`（on-bit < --min_onbits，默认 8），只标记不过滤。
-  要彻底判准只能真做子结构匹配 → `--substruct`。
-
-🔴🔴 **2026-09-15 真实数据推翻了默认口径 —— 默认已从 path_tversky 改为 path_tanimoto**
-
-在 110 万 Enamine 砌块库上只扫了 **2 万条（全库 1.8%）**，pathFP+Tversky 就已经：
-
-    中位 0.798   四分位 [0.777, 0.865]   ≥0.7 占比 **100%**   ≥0.8 占比 48%
-
-3536 个片段的排序全挤在 [0.78, 1.00] 这条窄带里，**没法用它挑出前 500 名**。
-对照同一次跑的另外三个指标（都有正常展开）：
-
-    pathFP+Tanimoto  中位 0.210  max 0.832   ← 改成默认
-    ECFP4 +Tversky   中位 0.263  max 1.000
-    ECFP4 +Tanimoto  中位 0.089  max 0.583
-
-**两个原因，都是我先前推理里的漏洞：**
-
-**① Tversky(1,0) 的基线本来就高，和库大小有关。** 独立夹具（查询片段与参考池分别构造、
-互不包含）实测中位最近邻：
-
-    参考库规模      pathFP+Tversky   pathFP+Tanimoto   ECFP4+Tversky   ECFP4+Tanimoto
-         100           0.693            0.205            0.400           0.216
-       6,387           0.730            0.418            0.600           0.391
-
-pathFP+Tversky **在只有 100 个参考分子时就已经 0.69**。它不是"区分度好"，
-是**下限高**：对 110 万个候选取 running max，总能找到一个分子把这个小片段的线性路径盖全。
-952 对那次验的是"单对的区分度"，**没验"对百万候选取最大值之后还剩多少区分度"**。
-取最大值这个操作本身会把高基线的度量推向饱和 —— 测试集规模没覆盖到的失效模式。
-
-**② 我把"需要 Tversky"的论证错误地从整分子级延伸到了片段级。**
-原论证是：我们的**配体** 20–35 重原子 vs 砌块 <20 重原子，跨尺寸 → 对称 Tanimoto 排的是尺寸。
-但片段级比的是 **BRICS 片段**（`--frag_min_heavy` 5，典型 5–15 重原子）vs 砌块
-（实测中位 17 重原子）—— **两边尺寸同级，跨尺寸的前提根本不成立**，
-对称 Tanimoto 在这一级完全站得住。我没有重新检查前提就沿用了结论。
-
-**所以：`--rank_by path_tanimoto`（默认）。** 它同时是 Enamine 官方 API 的口径，
-跟师兄那边对数不用换算。四个指标仍然全报，想看别的加 `--rank_by` 换即可。
-（整分子级 vs 砌块那个跨尺寸论证**依然成立**，那一级的 Tanimoto 仍然不能用。）
-
-⚠ **四个指标全报，不要只看一个**，也不要混着说：
-    nn_path_tversky    排序用（默认），AUC 1.000
-    nn_path_tanimoto   Enamine 官方 REAL API 的口径 —— 跟他们那边对数就用这个
-    nn_ecfp4_tversky
-    nn_ecfp4_tanimoto  SBDD 论文通用口径 —— 正文跟别人比就用这个
-
-产出：
-  top_fragments.csv   ← **主交付物**（--fragments 时）：片段按相似度降序
-  fragments.csv       全部片段
-  per_molecule.csv    整分子级（参考库是 REAL/筛选库这类整分子时才有意义）
-  top_similar.csv     整分子按相似度降序
-  summary.json        分布统计
-
-用法：
-
-    python tools/enamine_similarity.py \\
-        --gen_root /nvme/zhaosh/runs/flow_v2_spindr_10A/bench_700k_druglike_v2 \\
-        --ref      Enamine_Building_Blocks.sdf \\
-        --out_dir  /nvme/zhaosh/runs/enamine_bb_v1 \\
-        --fragments --top_n 500
-
-⚠ 身份键用 canonical SMILES，不用 InChIKey。实测每分子：
-  flat SMILES 0.043ms / canonical 0.052ms / ECFP4 0.023ms / **InChIKey 0.253ms**。
-  InChIKey 比指纹本身还贵 10 倍，283 万砌块要多花 ~12 分钟，只买到互变异构归一化。
-  要那份严格性加 `--use_inchikey`。
-
-⚠ 内存：小的一侧常驻，参考库**流式分块**流过去，多大都不 OOM。只依赖 rdkit + 标准库。
-"""
 
 from __future__ import annotations
 
@@ -143,13 +28,7 @@ METRICS = ("path_tanimoto", "path_tversky", "ecfp4_tanimoto", "ecfp4_tversky")
 
 
 class FPMaker:
-    """一次产两种指纹：(ECFP4, pathFP)。两侧共用一个实例，保证口径一致。
 
-    · ECFP4  = Morgan r=2，SBDD 论文的通用口径（正文要跟别人比就用它）
-    · pathFP = RDKit path fingerprint，**Enamine 官方 REAL API 用的就是这个**
-    实测参考侧开销：ECFP4 0.014 ms/分子，pathFP 0.179，两个都算 0.194
-    → 283 万砌块 9.2 分钟。付得起，所以都算，不让下游二选一。
-    """
 
     def __init__(self, radius: int = 2, n_bits: int = 2048):
         self.radius, self.n_bits = radius, n_bits
@@ -160,9 +39,8 @@ class FPMaker:
         return self._m.GetFingerprint(mol), self._p.GetFingerprint(mol)
 
 
-# ------------------------------------------------------------------ 清洗
 def largest_fragment(mol):
-    """脱盐：取重原子最多的连通片段。Enamine 的 SMILES 常带反离子。"""
+
     try:
         frags = Chem.GetMolFrags(mol, asMols=True, sanitizeFrags=False)
     except Exception:
@@ -171,7 +49,7 @@ def largest_fragment(mol):
 
 
 def prep(mol, strip_salts: bool = True, use_inchikey: bool = False):
-    """→ (mol, ident, ident_flat)；失败 (None, None, None)。"""
+
     if mol is None:
         return None, None, None
     try:
@@ -205,15 +83,11 @@ def murcko(mol):
 _DUMMY = Chem.MolFromSmarts("[#0]")
 
 
-BRICS_FAIL = [0]          # 模块级计数器：BRICS 拆解抛异常的分子数
+BRICS_FAIL = [0]
 
 
 def brics_frags(mol, min_heavy: int = 5):
-    """BRICS 拆片段，剥掉连接点标记后返回 canonical SMILES 集合。
 
-    ⚠ 剥掉连接点 = 得到"裸"片段，真实砌块在同样位置带官能团。
-      这正是上面要用 Tversky 而不是 Tanimoto 的原因。
-    """
     out = set()
     try:
         for f in BRICS.BRICSDecompose(mol, returnMols=True):
@@ -227,19 +101,14 @@ def brics_frags(mol, min_heavy: int = 5):
                 if s:
                     out.add(s)
     except Exception:
-        # 🔴 迭代到一半抛异常时，已收集的片段照常返回 —— 这个分子被**悄悄少拆了**。
-        #    计数并在汇总里报出来，不让它静默。
+
+
         BRICS_FAIL[0] += 1
     return out
 
 
-# ------------------------------------------------------------------ 读入
 def iter_ref(path: str, smiles_col: int, id_col: int):
-    """流式产出参考库的 (mol, id)。.smi/.txt/.csv/.tsv/.sdf，可 .gz。
 
-    SDF 直接产 mol 不绕 SMILES（否则几百万分子解析两遍）；
-    CSV/TSV 用 csv.reader（否则 "Aspirin, USP grade" 这种带引号逗号会串列）。
-    """
     low = path.lower()
     gz = low.endswith(".gz")
     base = low[:-3] if gz else low
@@ -249,17 +118,15 @@ def iter_ref(path: str, smiles_col: int, id_col: int):
         try:
             for i, m in enumerate(Chem.ForwardSDMolSupplier(fh)):
                 if m is None:
-                    # 🔴 2026-09-15：原来这里直接 `continue`，SDF 解析失败**永远不计数**，
-                    #    于是无论文件多烂都报"解析失败 0"。必须 yield 出去让主循环计数。
+
+
                     yield None, ""
                     continue
                 if True:
                     rid = (m.GetProp("_Name") or "").strip() if m.HasProp("_Name") else ""
                     if not rid:
-                        # 🔴 Enamine 砌块 SDF 的真实字段名是 **Catalog_ID（带下划线）**，
-                        #    而且第一行分子名是空的 → _Name 取不到东西。
-                        #    2026-09-15 实测：漏了这个名字，nn_ref_id 会退化成 "ref123456"，
-                        #    目录号丢光，结果既不能下单也没法给师兄核对。变体全列上。
+
+
                         for tag in ("Catalog_ID", "Catalog ID", "CatalogID", "catalog_id",
                                     "ID", "Id", "id", "idnumber", "ID_INDEX", "Code",
                                     "EN", "Enamine_ID", "PlateID"):
@@ -294,7 +161,7 @@ def iter_ref(path: str, smiles_col: int, id_col: int):
 
 
 def load_generated(gen_root: str, strip_salts: bool, use_inchikey: bool):
-    """<pocket>/mol_*.sdf，或单个 .smi/.sdf。同一分子多口袋出现只算一次。"""
+
     records, n_read, n_bad = {}, 0, 0
 
     def add(mol, pocket):
@@ -343,7 +210,6 @@ def load_generated(gen_root: str, strip_salts: bool, use_inchikey: bool):
     return records, n_read, n_bad
 
 
-# ------------------------------------------------------------------ 主流程
 def main():
     ap = argparse.ArgumentParser(description="门控后分子/片段 vs Enamine 参考库")
     ap.add_argument("--gen_root", required=True)
@@ -399,7 +265,7 @@ def main():
     strip = not args.no_strip_salts
     TA, TB = args.tversky_a, args.tversky_b
 
-    # ---- 生成侧 ----------------------------------------------------------
+
     print(f"[1/4] 读生成分子：{args.gen_root}", flush=True)
     records, n_read, n_bad = load_generated(args.gen_root, strip, args.use_inchikey)
     if not records:
@@ -407,8 +273,8 @@ def main():
     gen = list(records.values())
     for r in gen:
         r["fp_m"], r["fp_p"] = fpm(r["mol"])
-        # 🔴 整分子级也要两个指标各自独立取 max（原来 nn_ptan 记的是
-        #    "ECFP4 最近邻处的 path 值"，不是 path 的最近邻）。
+
+
         r.update(nn_tan=0.0, nn_ptan=0.0, nn_ref_smiles="", nn_ref_id="",
                  exact_hit=0, skeleton_hit=0, hit_ref_id="", scaf_hit=0)
     gen_fpm = [r["fp_m"] for r in gen]
@@ -426,8 +292,7 @@ def main():
             if r["scaffold"]:
                 scaf2idx[r["scaffold"]].append(i)
 
-    # ⚠ 这四个必须在 if args.fragments 之外初始化 —— flush_chunk 是闭包，
-    #   不开 --fragments 时也会引用它们（2026-09-12 回归抓到的 NameError）。
+
     frags, frag_fpm, frag_fpp, frag_pats = [], [], [], []
     fident2idx = defaultdict(list)
     if args.fragments:
@@ -448,14 +313,14 @@ def main():
                                    "n_onbits": int(_m.GetNumOnBits()),
                                    "n_onbits_path": int(_p.GetNumOnBits()), "from_mols": 0,
                                    "pockets": set(),
-                                   # 🔴 每个指标一份独立的 (score, ref_smiles, ref_id)。
-                                   #    原来四个指标共用排序指标的 argmax → 换列重排是假的。
+
+
                                    "nn": {k: {"s": 0.0, "smi": "", "id": ""} for k in METRICS},
                                    "nn_ref_smiles": "", "nn_ref_id": "",
                                    "exact_hit": 0, "substruct_hit": 0, "substruct_ref_id": "",
                                    "substruct_cov": 0.0, "substruct_ref_smiles": ""}
-                    # 🔴 low_info 必须跟着**排序实际使用的指纹**走。
-                    #    原来恒用 ECFP4 位数，但排序已改 pathFP → 标记的和排序的不是一回事。
+
+
                     d["low_info"] = int(d["n_onbits_path"] < args.min_onbits_path
                                         if args.rank_by.startswith("path")
                                         else d["n_onbits"] < args.min_onbits)
@@ -475,8 +340,7 @@ def main():
             print(f"      --substruct 已开（{mode}）：110 万量级参考库预计额外 ~{est:.1f} 小时"
                   f"（实测外推，非纸面估算）", flush=True)
 
-    # 分片**之前**的片段总数：写进每个分片的 summary，给 merge_shards 当独立校验基准
-    # （各分片 n_unique 之和必须正好等于它；少一个就是有分片没跑完或切错了）。
+
     n_frags_all = len(frags)
 
     shard_i, shard_n = 0, 1
@@ -489,7 +353,7 @@ def main():
             raise SystemExit(f"[fatal] --frag_shard {args.frag_shard} 越界")
         if not args.fragments:
             raise SystemExit("[fatal] --frag_shard 只在 --fragments 下有意义")
-        # 先按 SMILES 排序保证各分片看到的顺序一致，再 i::N 切
+
         frags.sort(key=lambda d: d["smiles"])
         frags = frags[shard_i::shard_n]
         frag_fpm = [d["fp_m"] for d in frags]
@@ -498,11 +362,9 @@ def main():
         fident2idx = defaultdict(list)
         for i, d in enumerate(frags):
             fident2idx[d["ident"]].append(i)
-        gen_fpm, gen_fpp = [], []          # 分片模式跳过整分子级
-        # 🔴 整分子级的三张查找表也要清空。分片模式下 molecule_level 最终被丢弃，
-        #    但只要这三个 dict 非空，参考库的每一条都要白查一次表；
-        #    scaf2idx 更贵 —— 它让 murcko(m) 对 110 万参考分子各算一遍，
-        #    N 个分片就是 N 遍纯浪费。清空后 `if scaf2idx:` 直接短路。
+        gen_fpm, gen_fpp = [], []
+
+
         ident2idx, flat2idx, scaf2idx = {}, {}, {}
         print(f"      分片 {shard_i}/{shard_n}：本进程只算 {len(frags)} 个片段"
               f"（整分子级已跳过）", flush=True)
@@ -511,7 +373,7 @@ def main():
     print(f"      读入 {n_read} 条，解析失败 {n_bad}，去重后 {len(gen)} 个唯一分子，"
           f"覆盖 {n_pockets} 个口袋", flush=True)
 
-    # ---- 参考侧（流式） ---------------------------------------------------
+
     print(f"[2/4] 流式扫参考库：{args.ref}", flush=True)
     n_ref = n_ref_bad = 0
     buf_fpm, buf_fpp, buf_smi, buf_id, buf_mol, buf_pat = [], [], [], [], [], []
@@ -519,7 +381,7 @@ def main():
     def flush_chunk():
         if not buf_fpm:
             return
-        # 整分子：ECFP4 / pathFP 两个 Tanimoto **各自**取 max
+
         for i, fp in enumerate(gen_fpm):
             tan = DataStructs.BulkTanimotoSimilarity(fp, buf_fpm)
             b = max(range(len(tan)), key=tan.__getitem__)
@@ -529,7 +391,7 @@ def main():
             pb = max(range(len(ptan)), key=ptan.__getitem__)
             if ptan[pb] > gen[i]["nn_ptan"]:
                 gen[i]["nn_ptan"] = ptan[pb]
-        # 片段：四个指标**各自**取自己的最近邻（不是共用排序指标的 argmax）
+
         for i in range(len(frag_fpm)):
             vals = {
                 "ecfp4_tanimoto": DataStructs.BulkTanimotoSimilarity(frag_fpm[i], buf_fpm),
@@ -545,23 +407,19 @@ def main():
             top = nn[args.rank_by]
             frags[i]["nn_ref_smiles"], frags[i]["nn_ref_id"] = top["smi"], top["id"]
             if args.substruct and frags[i]["substruct_cov"] < 0.999:
-                # 🔴 找**最贴合**的砌块，不是第一个碰到的。
-                #    substruct_coverage = 片段重原子 / 砌块重原子：
-                #      ≈1.0 → 砌块几乎就是这个片段本身（可直接买）
-                #      ≈0.3 → 片段只是某个大砌块的一小块，"被包含"这件事没有信息量
-                #              （苯被一堆砌块包含，但那不说明苯可以当砌块买）
-                #    coverage 已经 ≈1.0 的片段跳过，省时间。
+
+
                 fpat = frag_pats[i]
                 fmol = frags[i]["mol"]
                 nh_f = frags[i]["n_heavy"]
                 for j, bp in enumerate(buf_pat):
-                    # pattern FP 是子结构的**无假阴性**筛：片段的位必须是砌块位的子集
+
                     if not DataStructs.AllProbeBitsMatch(fpat, bp):
                         continue
                     nh_b = buf_mol[j].GetNumHeavyAtoms()
                     cov = nh_f / nh_b if nh_b else 0.0
                     if cov <= frags[i]["substruct_cov"]:
-                        continue                      # 不比已有的更贴合，不用真做匹配
+                        continue
                     if buf_mol[j].HasSubstructMatch(fmol):
                         frags[i].update(substruct_hit=1, substruct_cov=cov,
                                         substruct_ref_id=buf_id[j],
@@ -606,7 +464,7 @@ def main():
     if n_ref == 0:
         raise SystemExit("[fatal] 参考库一个分子都没读出来 —— 检查 --ref_smiles_col")
 
-    # ---- 输出 ------------------------------------------------------------
+
     print("[3/4] 写结果", flush=True)
     W = lambda p: open(os.path.join(args.out_dir, p), "w", newline="", encoding="utf-8")
 
@@ -630,8 +488,8 @@ def main():
                 w.writerow(row)
 
     if args.fragments:
-        # 每个指标一列分数 + 一列它自己的最近邻 ID（四个指标可能指向不同砌块，
-        # 这本身就是信息）。ref_smiles 只给排序指标那个，免得列爆炸。
+
+
         fcols = (["rank", "fragment_smiles", "n_heavy",
                   "n_onbits_ecfp4", "n_onbits_path", "low_info"]
                  + [f"nn_{k}" for k in METRICS]
@@ -640,11 +498,11 @@ def main():
         if args.substruct:
             fcols += ["substruct_hit", "substruct_coverage",
                       "substruct_ref_id", "substruct_ref_smiles"]
-        # 🔴 第二关键字 smiles：同分数的片段在单进程和合并分片下要排成同一个顺序，
-        #    否则 fragments.csv 的名次会随输入顺序漂，复跑对不上。
+
+
         franked = sorted(frags, key=lambda d: (-d["nn"][args.rank_by]["s"], d["smiles"]))
-        # 分片模式只写 fragments.csv：分片里的 "top_n" 是**该分片内**的前 N，
-        # 不是全局前 N，放在目录里只会被误当成结果看。全局 top 由 merge_shards 产出。
+
+
         _outs = (("fragments.csv", franked),) if args.frag_shard else \
                 (("fragments.csv", franked),
                  ("top_fragments.csv", franked[:max(0, args.top_n)]))
@@ -663,7 +521,7 @@ def main():
                                 d["substruct_ref_id"], d["substruct_ref_smiles"]]
                     w.writerow(row)
 
-    # ---- 汇总 ------------------------------------------------------------
+
     print("[4/4] 汇总", flush=True)
 
     def dist(vals):
@@ -695,16 +553,15 @@ def main():
     }
     if args.scaffold and summary["molecule_level"]:
         summary["molecule_level"]["n_scaffold_hit"] = sum(r["scaf_hit"] for r in gen)
-    # 🔴 条件不能带 frags：空分片（i 大于片段总数时会出现）如果不写 fragment_level，
-    #    merge_shards.py 读 s["fragment_level"]["n_unique"] 会 KeyError 崩在合并那一步，
-    #    而那时候八个进程已经跑了几个小时。空分片照样写，n_unique=0、分布为 null。
+
+
     if args.fragments:
         summary["fragment_level"] = {
             "n_unique": len(frags),
             "min_heavy_atoms": args.frag_min_heavy,
             **{f"nn_{m}": dist([d["nn"][m]["s"] for d in frags]) for m in METRICS},
-            # 注意：BRICS 拆解发生在分片**之前**，所以这个数是全体分子的失败数，
-            # 每个分片都记着同一个值。合并时取 max 而不是求和（求和会 ×N）。
+
+
             "n_brics_failed_mols": BRICS_FAIL[0],
             "n_frags_all_shards": n_frags_all,
             "n_exact_hit": sum(d["exact_hit"] for d in frags),

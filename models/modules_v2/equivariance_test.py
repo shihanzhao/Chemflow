@@ -1,17 +1,3 @@
-"""SE(3) equivariance self-test (spec §7.1).
-
-Usage (from .../optdiffusion/):
-    python -m modules_v2.equivariance_test
-
-Tests:
-  1. PocketEncoder: scalar features INVARIANT under R, t.
-  2. VelocityFieldV2:
-       v_xyz   EQUIVARIANT  (rotates with R, translation cancels because
-                             v_xyz = x_final - x_init both shift by t)
-       p_atype INVARIANT
-       p_bond  INVARIANT
-"""
-
 import sys
 import torch
 import torch.nn.functional as F

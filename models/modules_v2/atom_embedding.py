@@ -20,13 +20,7 @@ class SinusoidalTimeEmb(nn.Module):
 
 
 class AtomEmbedding(nn.Module):
-    """Spec §3.1: atom-type continuous one-hot + time embedding.
 
-    For absorbing-state DFM (atype_mode='absorbing'), input vocabulary has an
-    extra MASK token at idx = n_atom_types, so n_atom_types_in = n_atom_types + 1.
-    The MASK column is zero-initialized so that an unresumed checkpoint still
-    behaves like the legacy 10-class embedding on real-atom rows.
-    """
 
     def __init__(self, d_model: int = 256, n_atom_types: int = 10,
                  n_atom_types_in: int = None):
@@ -36,7 +30,7 @@ class AtomEmbedding(nn.Module):
         self.n_atom_types = n_atom_types
         self.n_atom_types_in = n_atom_types_in
         self.atype_proj = nn.Linear(n_atom_types_in, d_model, bias=False)
-        # ── absorbing-state friendly init: zero-out MASK column if any ─────
+
         with torch.no_grad():
             if n_atom_types_in > n_atom_types:
                 self.atype_proj.weight[:, n_atom_types:].zero_()

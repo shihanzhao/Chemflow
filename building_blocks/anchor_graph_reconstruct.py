@@ -1,11 +1,3 @@
-"""Geometry reconstruction with immutable, atom-ordered building-block graphs.
-
-Free/free connectivity uses the production TargetDiff geometry heuristic.
-Attachments are single bonds at declared one-bond reagent handles, chosen only
-within the same covalent-distance cutoff. No atom is moved, removed or added;
-disconnected or unsanitizable products are rejected. This establishes a graph
-constraint, not a reaction route for the free region.
-"""
 from __future__ import annotations
 
 import numpy as np
@@ -14,7 +6,7 @@ from rdkit.Chem import rdqueries
 
 
 class GraphReject(Exception):
-    """Expected molecular failure, retained in the generated-sample denominator."""
+    pass
 
 
 def require(ok, message):
@@ -29,11 +21,7 @@ def bond_signature(mol):
 
 
 def ordered_templates(entry):
-    """Recover charges/stereo/H from SMILES, matching to spec atom/bond order.
 
-    Canonical SMILES atom order is NOT the coordinate/spec atom order. Matching
-    uses element queries and exact bond types, never a positional assumption.
-    """
     result, offset = [], 0
     expected_bonds = {}
     for a, b, name, aromatic in entry["anchor_bonds"]:
@@ -76,8 +64,8 @@ def ordered_templates(entry):
                 continue
             accepted.append(ordered)
         require(accepted, "SMILES/spec graph or declared stereochemistry does not match coordinates")
-        # Equivalent graph automorphisms are harmless only when atom properties
-        # agree. Never silently choose between different charge/H assignments.
+
+
         properties = lambda m: tuple((a.GetFormalCharge(), a.GetIsotope(),
                                      a.GetNumExplicitHs(), a.GetNoImplicit(),
                                      str(a.GetChiralTag())) for a in m.GetAtoms())
@@ -113,7 +101,7 @@ def validate_entry(entry):
 
 
 def reconstruct(xyz, atomic_numbers, entry, templates=None):
-    """Return a strict, connected product or raise GraphReject; bugs are fatal."""
+
     from optdiffusion.targetdiff_recon import make_obmol, connect_the_dots, ob
 
     xyz = np.asarray(xyz, dtype=np.float64)
@@ -132,8 +120,7 @@ def reconstruct(xyz, atomic_numbers, entry, templates=None):
     ref = np.array([p for fr in entry["frags"] for p in fr["xyz"]])
     require(np.max(np.abs(xyz[:k] - ref)) <= 1e-3, "Anchor coordinate changed before reconstruction")
 
-    # Infer free/free connectivity before inserting any fixed anchor bonds.
-    # The production pruning routine therefore cannot delete fixed bonds.
+
     free_ob, free_atoms = make_obmol(xyz[k:].tolist(), nums[k:].tolist())
     connect_the_dots(free_ob, free_atoms, None, covalent_factor=1.3)
     free_ob.EndModify()
@@ -162,7 +149,7 @@ def reconstruct(xyz, atomic_numbers, entry, templates=None):
     anchored = Chem.Mol()
     for template in templates:
         anchored = Chem.CombineMols(anchored, template)
-    # Reject disconnected raw topology without dropping any free atom or anchor.
+
     all_edges = list(bond_signature(anchored)) + ff_edges + attachments
     adjacency = [set() for _ in nums]
     for a, b in all_edges:
@@ -175,7 +162,7 @@ def reconstruct(xyz, atomic_numbers, entry, templates=None):
     if len(seen) != len(nums):
         raise GraphReject("disconnected_full_graph")
 
-    # Known charges and Kekule orders are present during free-region perception.
+
     full_ob, full_atoms = make_obmol(xyz.tolist(), nums.tolist())
     kekule = Chem.Mol(anchored)
     Chem.Kekulize(kekule, clearAromaticFlags=True)
@@ -198,8 +185,7 @@ def reconstruct(xyz, atomic_numbers, entry, templates=None):
     require(set(perceived) == {tuple(sorted(edge)) for edge in all_edges},
             "Bond perception changed fixed connectivity")
 
-    # Build from original template molecules, retaining charges, stereo and
-    # aromatic bonds. Perceived anchor bonds are NEVER copied into the output.
+
     product = Chem.RWMol(anchored)
     for i in range(k, len(nums)):
         atom = Chem.Atom(int(nums[i]))

@@ -1,40 +1,11 @@
 #!/usr/bin/env bash
-# =============================================================================
-# 全量 93 口袋 × 新门 A+C × 原子数模式二选一 —— 分片并行，后台（2026-08-28）
-#
-#   配置 1  gate_ac_gt93      : 新门 + --n_atoms_mode gt
-#   配置 2  gate_ac_pocket93  : 新门 + --n_atoms_mode pocket（p(N_L|N_P) 先验）
-#   每个配置再按 --shard i/N 切成 N 片，每片一张卡 → 默认 2×2 = 4 个进程 4 张卡。
-#
-# ⚠ --target_valid **100**，不是 50。
-#   50 是我在 run_gate_ac_pilot.sh 里写错的注释；主表口径一直是每口袋 100 个分子
-#   （run_benchmark.py 的 --target_valid 默认值就是 100，项目资产.md §"每口袋 100 个
-#   分子、平均通过率 10.6%" 也是这个数）。用 50 跑出来的结果和历史主表不可比。
-#
-# 分片怎么work
-# ------------
-# run_benchmark.py 原生支持 `--shard i/N`：pairs[i-1::N]，各片处理的 pocket 互不相交，
-# 同一配置的所有分片写**同一个 output_dir**（pocket 子目录天然不冲突），
-# 汇总各自写 results_summary_shard{i}of{N}.csv。report 会把它们合并后再统计。
-#
-# 用法
-# ----
-#   bash run_gate_full93.sh                 # 启动，立刻返回
-#   bash run_gate_full93.sh status
-#   bash run_gate_full93.sh report
-#   NSHARD=1 bash run_gate_full93.sh        # 不分片（2 张卡，慢一倍）
-#   GPU_POOL=4,5 NSHARD=1 bash run_gate_full93.sh
-#   ONLY=pocket bash run_gate_full93.sh     # 只跑一个配置
-#
-# ⚠ 不传 --resume（gated 跑续跑会把 gate_tier 记成 0）。目录已有结果时拒绝启动。
-# ⚠ 跑的期间**不要 scp 覆盖本文件** —— worker 是 `bash "$0" __worker`，
-#   bash 按字节偏移增量读脚本，中途换文件可能把正在跑的进程搞坏。
-# =============================================================================
+
+
 set -euo pipefail
 
-TARGET_VALID=${TARGET_VALID:-100}   # 主表口径。别改成 50。
-NSHARD=${NSHARD:-2}                 # 每个配置切几片
-GPU_POOL=${GPU_POOL:-2,3,4,5,6,7,0,1}   # 候选卡，按顺序挑空的
+TARGET_VALID=${TARGET_VALID:-100}
+NSHARD=${NSHARD:-2}
+GPU_POOL=${GPU_POOL:-2,3,4,5,6,7,0,1}
 FREE_MB=${FREE_MB:-500}
 GATE_MAX_TIER=${GATE_MAX_TIER:-3}
 ONLY=${ONLY:-both}
@@ -59,11 +30,7 @@ activate () {
   mkdir -p "$TMPDIR"
 }
 
-# ⚠ 必须绕开 conda：covagen 环境里的 libnvidia-ml.so 是 580.173，而机器驱动是
-#   570.158.01，在激活的 env 里调 nvidia-smi 会报
-#   "Failed to initialize NVML: Driver/library version mismatch"，
-#   于是**每张卡都被判成占用**（2026-08-29 实测）。
-#   用系统绝对路径 + 清掉 LD_LIBRARY_PATH/LD_PRELOAD 才拿得到真实读数。
+
 SMI=${SMI:-/usr/bin/nvidia-smi}
 [[ -x "$SMI" ]] || SMI=$(command -v nvidia-smi || true)
 smi () { env -u LD_LIBRARY_PATH -u LD_PRELOAD "$SMI" "$@"; }
@@ -71,12 +38,12 @@ smi () { env -u LD_LIBRARY_PATH -u LD_PRELOAD "$SMI" "$@"; }
 gpu_free () {
   local g=$1 used nproc
   used=$(smi --query-gpu=memory.used --format=csv,noheader,nounits -i "$g" 2>/dev/null) || return 1
-  [[ "$used" =~ ^[0-9]+$ ]] || return 1          # NVML 挂了会返回一行报错文本，不是数字
+  [[ "$used" =~ ^[0-9]+$ ]] || return 1
   nproc=$( (smi --query-compute-apps=pid --format=csv,noheader -i "$g" 2>/dev/null || true) | grep -c . || true)
   [[ "${used:-99999}" -le "$FREE_MB" && "${nproc:-1}" -eq 0 ]]
 }
 
-# ---------------------------------------------------------------- worker
+
 worker () {
   local tag=$1 gpu=$2 si=$3 sn=$4 out extra
   out=$(tag_out "$tag")
@@ -85,14 +52,14 @@ worker () {
     pocket) extra="--n_atoms_mode pocket --n_atoms_prior $PRIOR" ;;
     *) echo "未知 tag: $tag"; return 2 ;;
   esac
-  # worker 自己写 pid：setsid 会 fork，父 shell 的 $! 是那个立刻退出的中间进程，
-  # 拿它做存活检查会误报"已退出"。
+
+
   echo $$ > "${out}.s${si}of${sn}.pid"
   activate
   export CUDA_VISIBLE_DEVICES=$gpu
   cd "$CODE"
   echo "=== [$tag shard $si/$sn] GPU=$gpu out=$out target_valid=$TARGET_VALID $(date '+%F %T')"
-  # shellcheck disable=SC2086
+
   python -m optdiffusion.run_benchmark \
     --ckpt "$CKPT" --benchmark_root "$BENCH" \
     --reconstruct_mode rdkit --pocket_cutoff_A 10.0 \
@@ -106,7 +73,7 @@ worker () {
   echo "=== [$tag shard $si/$sn] 完成 $(date '+%F %T')"
 }
 
-# ---------------------------------------------------------------- report
+
 report_one () {
   local tag=$1 out; out=$(tag_out "$tag")
   local csvs=(); while IFS= read -r f; do csvs+=("$f"); done < <(ls "$out"/results_summary*.csv 2>/dev/null || true)
@@ -119,7 +86,7 @@ rows, seen = [], set()
 for p in paths:
     for r in csv.DictReader(open(p, encoding="utf-8")):
         pid = r.get("pocket_id", "")
-        if not pid or pid in seen:      # 分片本应不相交；重复了要报出来
+        if not pid or pid in seen:
             if pid: print(f"  [注意] pocket {pid} 在多个分片里出现，只取第一份")
             continue
         seen.add(pid); rows.append(r)
@@ -181,7 +148,7 @@ case "$CMD" in
   *) echo "用法: bash $0 [start|status|report]"; exit 2 ;;
 esac
 
-# ---------------------------------------------------------------- 启动前检查
+
 activate
 echo "### target_valid=$TARGET_VALID（主表口径 100）  每配置分 $NSHARD 片  档位上限=$GATE_MAX_TIER"
 H=$(cd "$CODE" && python -m optdiffusion.run_benchmark --help 2>&1 || true)
@@ -210,7 +177,7 @@ done
 NEED=$(( ${#TAGS[@]} * NSHARD ))
 PICK=()
 if [[ -n "${GPUS:-}" ]]; then
-  # 逃生口：NVML 抽风或想手工指派时用。GPUS=3,4 bash run_gate_full93.sh
+
   IFS=',' read -ra PICK <<< "$GPUS"
   [[ ${#PICK[@]} -eq $NEED ]] || {
     echo "!!! GPUS=$GPUS 给了 ${#PICK[@]} 张，但 ${#TAGS[@]} 配置 x $NSHARD 片 = 需要 $NEED 张"; exit 1; }
@@ -233,7 +200,7 @@ else
   fi
 fi
 
-# ---------------------------------------------------------------- 后台启动
+
 SETSID=$(command -v setsid || true)
 k=0
 for tag in "${TAGS[@]}"; do
@@ -266,7 +233,7 @@ for tag in "${TAGS[@]}"; do
     if [[ -f "$base.pid" ]] && kill -0 "$(cat "$base.pid")" 2>/dev/null; then
       echo "  [$tag s$si] 存活 ✔ pid=$(cat "$base.pid")"
     elif ls "$out"/results_summary*.csv >/dev/null 2>&1; then
-      # 进程没了但结果在 = 跑完了（分片小的时候真会这么快），不是失败
+
       echo "  [$tag s$si] 已完成 ✔"
     else
       echo "  [$tag s$si] **没起来** —— 日志末尾："

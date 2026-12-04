@@ -33,7 +33,7 @@
     ],
     "dataset/build_spindr_lmdb.py": [
       {
-        "line": 86,
+        "line": 66,
         "arguments": [
           "'--spindr_root'"
         ],
@@ -42,7 +42,7 @@
         }
       },
       {
-        "line": 87,
+        "line": 67,
         "arguments": [
           "'--splits'"
         ],
@@ -52,7 +52,7 @@
         }
       },
       {
-        "line": 88,
+        "line": 68,
         "arguments": [
           "'--exclude_file'"
         ],
@@ -62,7 +62,7 @@
         }
       },
       {
-        "line": 89,
+        "line": 69,
         "arguments": [
           "'--out_dir'"
         ],
@@ -71,7 +71,7 @@
         }
       },
       {
-        "line": 90,
+        "line": 70,
         "arguments": [
           "'--pocket_cutoff_A'"
         ],
@@ -81,7 +81,7 @@
         }
       },
       {
-        "line": 91,
+        "line": 71,
         "arguments": [
           "'--limit'"
         ],
@@ -94,7 +94,7 @@
     ],
     "evaluation/ff_relax_sdf.py": [
       {
-        "line": 71,
+        "line": 51,
         "arguments": [
           "'--sdf_glob'"
         ],
@@ -103,7 +103,7 @@
         }
       },
       {
-        "line": 72,
+        "line": 52,
         "arguments": [
           "'--out_root'"
         ],
@@ -112,7 +112,7 @@
         }
       },
       {
-        "line": 73,
+        "line": 53,
         "arguments": [
           "'--max_displ'"
         ],
@@ -124,7 +124,7 @@
     ],
     "dataset/leak_recheck.py": [
       {
-        "line": 27,
+        "line": 26,
         "arguments": [
           "'--ckpt'"
         ],
@@ -133,7 +133,7 @@
         }
       },
       {
-        "line": 28,
+        "line": 27,
         "arguments": [
           "'--data_dir'"
         ],
@@ -142,7 +142,7 @@
         }
       },
       {
-        "line": 29,
+        "line": 28,
         "arguments": [
           "'--save_path'"
         ],
@@ -151,7 +151,7 @@
         }
       },
       {
-        "line": 30,
+        "line": 29,
         "arguments": [
           "'--n_batches'"
         ],
@@ -161,7 +161,7 @@
         }
       },
       {
-        "line": 31,
+        "line": 30,
         "arguments": [
           "'--batch_size'"
         ],
@@ -171,7 +171,7 @@
         }
       },
       {
-        "line": 32,
+        "line": 31,
         "arguments": [
           "'--device'"
         ],
@@ -182,7 +182,7 @@
     ],
     "models/sampling/pl_sample_flow_v2.py": [
       {
-        "line": 681,
+        "line": 583,
         "arguments": [
           "'--ckpt'"
         ],
@@ -192,7 +192,7 @@
         }
       },
       {
-        "line": 682,
+        "line": 584,
         "arguments": [
           "'--data_dir'"
         ],
@@ -202,7 +202,7 @@
         }
       },
       {
-        "line": 683,
+        "line": 585,
         "arguments": [
           "'--save_path'"
         ],
@@ -212,7 +212,7 @@
         }
       },
       {
-        "line": 684,
+        "line": 586,
         "arguments": [
           "'--out_dir'"
         ],
@@ -222,7 +222,7 @@
         }
       },
       {
-        "line": 685,
+        "line": 587,
         "arguments": [
           "'--split_file'"
         ],
@@ -233,7 +233,7 @@
         }
       },
       {
-        "line": 690,
+        "line": 592,
         "arguments": [
           "'--d_model'"
         ],
@@ -243,7 +243,7 @@
         }
       },
       {
-        "line": 691,
+        "line": 593,
         "arguments": [
           "'--n_layers'"
         ],
@@ -253,7 +253,7 @@
         }
       },
       {
-        "line": 692,
+        "line": 594,
         "arguments": [
           "'--n_heads'"
         ],
@@ -263,7 +263,7 @@
         }
       },
       {
-        "line": 695,
+        "line": 597,
         "arguments": [
           "'--n_pockets'"
         ],
@@ -274,7 +274,7 @@
         }
       },
       {
-        "line": 696,
+        "line": 598,
         "arguments": [
           "'--n_per_pocket'"
         ],
@@ -285,7 +285,7 @@
         }
       },
       {
-        "line": 697,
+        "line": 599,
         "arguments": [
           "'--batch_within_pocket'"
         ],
@@ -296,7 +296,7 @@
         }
       },
       {
-        "line": 699,
+        "line": 601,
         "arguments": [
           "'--shuffle_pockets'"
         ],
@@ -306,7 +306,7 @@
         }
       },
       {
-        "line": 703,
+        "line": 605,
         "arguments": [
           "'--n_steps'"
         ],
@@ -316,7 +316,7 @@
         }
       },
       {
-        "line": 704,
+        "line": 606,
         "arguments": [
           "'--solver'"
         ],
@@ -327,7 +327,7 @@
         }
       },
       {
-        "line": 706,
+        "line": 608,
         "arguments": [
           "'--save_traj'"
         ],
@@ -338,7 +338,7 @@
         }
       },
       {
-        "line": 708,
+        "line": 610,
         "arguments": [
           "'--traj_ts'"
         ],
@@ -349,7 +349,7 @@
         }
       },
       {
-        "line": 710,
+        "line": 612,
         "arguments": [
           "'--traj_row'"
         ],
@@ -360,7 +360,7 @@
         }
       },
       {
-        "line": 712,
+        "line": 614,
         "arguments": [
           "'--sigma_init'"
         ],
@@ -370,7 +370,7 @@
         }
       },
       {
-        "line": 713,
+        "line": 615,
         "arguments": [
           "'--sigma_min'"
         ],
@@ -380,7 +380,7 @@
         }
       },
       {
-        "line": 716,
+        "line": 618,
         "arguments": [
           "'--n_atoms_mode'"
         ],
@@ -392,7 +392,7 @@
         }
       },
       {
-        "line": 719,
+        "line": 621,
         "arguments": [
           "'--n_atoms_fixed'"
         ],
@@ -402,7 +402,7 @@
         }
       },
       {
-        "line": 720,
+        "line": 622,
         "arguments": [
           "'--n_atoms_min'"
         ],
@@ -412,7 +412,7 @@
         }
       },
       {
-        "line": 721,
+        "line": 623,
         "arguments": [
           "'--n_atoms_max'"
         ],
@@ -423,7 +423,7 @@
         }
       },
       {
-        "line": 725,
+        "line": 627,
         "arguments": [
           "'--atype_mode'"
         ],
@@ -435,7 +435,7 @@
         }
       },
       {
-        "line": 730,
+        "line": 632,
         "arguments": [
           "'--use_ema'"
         ],
@@ -446,7 +446,7 @@
         }
       },
       {
-        "line": 732,
+        "line": 634,
         "arguments": [
           "'--no_ema'"
         ],
@@ -456,7 +456,7 @@
         }
       },
       {
-        "line": 733,
+        "line": 635,
         "arguments": [
           "'--device'"
         ],
@@ -466,7 +466,7 @@
         }
       },
       {
-        "line": 734,
+        "line": 636,
         "arguments": [
           "'--seed'"
         ],
@@ -476,7 +476,7 @@
         }
       },
       {
-        "line": 735,
+        "line": 637,
         "arguments": [
           "'--dry_run'"
         ],
@@ -488,7 +488,7 @@
     ],
     "models/pl_train_flow_v2.py": [
       {
-        "line": 148,
+        "line": 128,
         "arguments": [
           "'--data_dir'"
         ],
@@ -497,7 +497,7 @@
         }
       },
       {
-        "line": 149,
+        "line": 129,
         "arguments": [
           "'--save_path'"
         ],
@@ -506,7 +506,7 @@
         }
       },
       {
-        "line": 150,
+        "line": 130,
         "arguments": [
           "'--pocket_cutoff_A'"
         ],
@@ -517,7 +517,7 @@
         }
       },
       {
-        "line": 152,
+        "line": 132,
         "arguments": [
           "'--output_dir'"
         ],
@@ -526,7 +526,7 @@
         }
       },
       {
-        "line": 153,
+        "line": 133,
         "arguments": [
           "'--resume'"
         ],
@@ -536,7 +536,7 @@
         }
       },
       {
-        "line": 154,
+        "line": 134,
         "arguments": [
           "'--d_model'"
         ],
@@ -546,7 +546,7 @@
         }
       },
       {
-        "line": 155,
+        "line": 135,
         "arguments": [
           "'--n_layers'"
         ],
@@ -556,7 +556,7 @@
         }
       },
       {
-        "line": 156,
+        "line": 136,
         "arguments": [
           "'--n_heads'"
         ],
@@ -566,7 +566,7 @@
         }
       },
       {
-        "line": 157,
+        "line": 137,
         "arguments": [
           "'--batch_size'"
         ],
@@ -576,7 +576,7 @@
         }
       },
       {
-        "line": 158,
+        "line": 138,
         "arguments": [
           "'--lr'"
         ],
@@ -586,7 +586,7 @@
         }
       },
       {
-        "line": 159,
+        "line": 139,
         "arguments": [
           "'--lr_min'"
         ],
@@ -596,7 +596,7 @@
         }
       },
       {
-        "line": 160,
+        "line": 140,
         "arguments": [
           "'--warmup_steps'"
         ],
@@ -606,7 +606,7 @@
         }
       },
       {
-        "line": 161,
+        "line": 141,
         "arguments": [
           "'--total_steps'"
         ],
@@ -616,7 +616,7 @@
         }
       },
       {
-        "line": 162,
+        "line": 142,
         "arguments": [
           "'--grad_clip'"
         ],
@@ -626,7 +626,7 @@
         }
       },
       {
-        "line": 163,
+        "line": 143,
         "arguments": [
           "'--weight_decay'"
         ],
@@ -636,7 +636,7 @@
         }
       },
       {
-        "line": 164,
+        "line": 144,
         "arguments": [
           "'--ema_decay'"
         ],
@@ -646,7 +646,7 @@
         }
       },
       {
-        "line": 165,
+        "line": 145,
         "arguments": [
           "'--lambda_xyz'"
         ],
@@ -656,7 +656,7 @@
         }
       },
       {
-        "line": 166,
+        "line": 146,
         "arguments": [
           "'--lambda_atype'"
         ],
@@ -666,7 +666,7 @@
         }
       },
       {
-        "line": 167,
+        "line": 147,
         "arguments": [
           "'--lambda_bond'"
         ],
@@ -676,7 +676,7 @@
         }
       },
       {
-        "line": 168,
+        "line": 148,
         "arguments": [
           "'--lambda_pharm'"
         ],
@@ -687,7 +687,7 @@
         }
       },
       {
-        "line": 170,
+        "line": 150,
         "arguments": [
           "'--use_per_sample_ot'"
         ],
@@ -696,7 +696,7 @@
         }
       },
       {
-        "line": 171,
+        "line": 151,
         "arguments": [
           "'--alpha_lr_mult'"
         ],
@@ -706,7 +706,7 @@
         }
       },
       {
-        "line": 172,
+        "line": 152,
         "arguments": [
           "'--alpha_pharm_init'"
         ],
@@ -716,7 +716,7 @@
         }
       },
       {
-        "line": 173,
+        "line": 153,
         "arguments": [
           "'--alpha_dist_init'"
         ],
@@ -726,7 +726,7 @@
         }
       },
       {
-        "line": 174,
+        "line": 154,
         "arguments": [
           "'--coord_scale_init'"
         ],
@@ -736,7 +736,7 @@
         }
       },
       {
-        "line": 175,
+        "line": 155,
         "arguments": [
           "'--coord_scale_clamp'"
         ],
@@ -746,7 +746,7 @@
         }
       },
       {
-        "line": 176,
+        "line": 156,
         "arguments": [
           "'--source_sigma'"
         ],
@@ -756,7 +756,7 @@
         }
       },
       {
-        "line": 177,
+        "line": 157,
         "arguments": [
           "'--atype_mode'"
         ],
@@ -768,7 +768,7 @@
         }
       },
       {
-        "line": 182,
+        "line": 162,
         "arguments": [
           "'--reinit_atype_proj'"
         ],
@@ -778,7 +778,7 @@
         }
       },
       {
-        "line": 184,
+        "line": 164,
         "arguments": [
           "'--log_interval'"
         ],
@@ -788,7 +788,7 @@
         }
       },
       {
-        "line": 185,
+        "line": 165,
         "arguments": [
           "'--save_interval'"
         ],
@@ -798,7 +798,7 @@
         }
       },
       {
-        "line": 186,
+        "line": 166,
         "arguments": [
           "'--num_workers'"
         ],
@@ -808,7 +808,7 @@
         }
       },
       {
-        "line": 187,
+        "line": 167,
         "arguments": [
           "'--use_amp'"
         ],
@@ -818,7 +818,7 @@
         }
       },
       {
-        "line": 188,
+        "line": 168,
         "arguments": [
           "'--no_amp'"
         ],
@@ -828,7 +828,7 @@
         }
       },
       {
-        "line": 189,
+        "line": 169,
         "arguments": [
           "'--seed'"
         ],
@@ -838,7 +838,7 @@
         }
       },
       {
-        "line": 190,
+        "line": 170,
         "arguments": [
           "'--clean_split'"
         ],
@@ -849,7 +849,7 @@
         }
       },
       {
-        "line": 192,
+        "line": 172,
         "arguments": [
           "'--spindr_lmdb'"
         ],
@@ -860,7 +860,7 @@
         }
       },
       {
-        "line": 194,
+        "line": 174,
         "arguments": [
           "'--spindr_split'"
         ],
@@ -871,7 +871,7 @@
         }
       },
       {
-        "line": 196,
+        "line": 176,
         "arguments": [
           "'--val_interval'"
         ],
@@ -884,7 +884,7 @@
     ],
     "dataset/prep_clean_split_v2.py": [
       {
-        "line": 39,
+        "line": 18,
         "arguments": [
           "'--lmdb'"
         ],
@@ -894,7 +894,7 @@
         }
       },
       {
-        "line": 40,
+        "line": 19,
         "arguments": [
           "'--benchmark_dir'"
         ],
@@ -904,7 +904,7 @@
         }
       },
       {
-        "line": 42,
+        "line": 21,
         "arguments": [
           "'--out'"
         ],
@@ -914,7 +914,7 @@
         }
       },
       {
-        "line": 43,
+        "line": 22,
         "arguments": [
           "'--n_val'"
         ],
@@ -925,7 +925,7 @@
         }
       },
       {
-        "line": 45,
+        "line": 24,
         "arguments": [
           "'--seed'"
         ],
@@ -937,7 +937,7 @@
     ],
     "models/sampling/run_benchmark.py": [
       {
-        "line": 118,
+        "line": 65,
         "arguments": [
           "'--ckpt'"
         ],
@@ -947,7 +947,7 @@
         }
       },
       {
-        "line": 120,
+        "line": 67,
         "arguments": [
           "'--d_model'"
         ],
@@ -957,7 +957,7 @@
         }
       },
       {
-        "line": 121,
+        "line": 68,
         "arguments": [
           "'--n_layers'"
         ],
@@ -967,7 +967,7 @@
         }
       },
       {
-        "line": 122,
+        "line": 69,
         "arguments": [
           "'--n_heads'"
         ],
@@ -977,7 +977,7 @@
         }
       },
       {
-        "line": 123,
+        "line": 70,
         "arguments": [
           "'--atype_mode'"
         ],
@@ -989,7 +989,7 @@
         }
       },
       {
-        "line": 126,
+        "line": 73,
         "arguments": [
           "'--use_ema'"
         ],
@@ -1000,7 +1000,7 @@
         }
       },
       {
-        "line": 128,
+        "line": 75,
         "arguments": [
           "'--no_ema'"
         ],
@@ -1010,7 +1010,7 @@
         }
       },
       {
-        "line": 129,
+        "line": 76,
         "arguments": [
           "'--device'"
         ],
@@ -1019,7 +1019,7 @@
         }
       },
       {
-        "line": 132,
+        "line": 79,
         "arguments": [
           "'--benchmark_root'"
         ],
@@ -1029,7 +1029,7 @@
         }
       },
       {
-        "line": 134,
+        "line": 81,
         "arguments": [
           "'--pocket_subdir'"
         ],
@@ -1039,7 +1039,7 @@
         }
       },
       {
-        "line": 136,
+        "line": 83,
         "arguments": [
           "'--ligand_subdir'"
         ],
@@ -1049,7 +1049,7 @@
         }
       },
       {
-        "line": 138,
+        "line": 85,
         "arguments": [
           "'--pocket_suffix'"
         ],
@@ -1059,7 +1059,7 @@
         }
       },
       {
-        "line": 140,
+        "line": 87,
         "arguments": [
           "'--ligand_suffix'"
         ],
@@ -1069,7 +1069,7 @@
         }
       },
       {
-        "line": 144,
+        "line": 91,
         "arguments": [
           "'--target_valid'"
         ],
@@ -1080,7 +1080,7 @@
         }
       },
       {
-        "line": 146,
+        "line": 93,
         "arguments": [
           "'--n_per_pocket'"
         ],
@@ -1091,7 +1091,7 @@
         }
       },
       {
-        "line": 148,
+        "line": 95,
         "arguments": [
           "'--batch_within_pocket'"
         ],
@@ -1102,7 +1102,7 @@
         }
       },
       {
-        "line": 150,
+        "line": 97,
         "arguments": [
           "'--max_rounds'"
         ],
@@ -1113,7 +1113,7 @@
         }
       },
       {
-        "line": 156,
+        "line": 101,
         "arguments": [
           "'--quality_gate'"
         ],
@@ -1124,7 +1124,7 @@
         }
       },
       {
-        "line": 158,
+        "line": 103,
         "arguments": [
           "'--strain_min'"
         ],
@@ -1135,7 +1135,7 @@
         }
       },
       {
-        "line": 161,
+        "line": 106,
         "arguments": [
           "'--druglike_gate'"
         ],
@@ -1146,7 +1146,7 @@
         }
       },
       {
-        "line": 163,
+        "line": 108,
         "arguments": [
           "'--require_aromatic'"
         ],
@@ -1157,7 +1157,7 @@
         }
       },
       {
-        "line": 164,
+        "line": 109,
         "arguments": [
           "'--max_alerts'"
         ],
@@ -1168,7 +1168,7 @@
         }
       },
       {
-        "line": 172,
+        "line": 112,
         "arguments": [
           "'--require_rings'"
         ],
@@ -1179,7 +1179,7 @@
         }
       },
       {
-        "line": 179,
+        "line": 116,
         "arguments": [
           "'--gate_max_tier'"
         ],
@@ -1190,7 +1190,7 @@
         }
       },
       {
-        "line": 182,
+        "line": 119,
         "arguments": [
           "'--dedup_sampling'"
         ],
@@ -1201,7 +1201,7 @@
         }
       },
       {
-        "line": 184,
+        "line": 121,
         "arguments": [
           "'--early_stop_rounds'"
         ],
@@ -1212,7 +1212,7 @@
         }
       },
       {
-        "line": 186,
+        "line": 123,
         "arguments": [
           "'--short_bond_A'"
         ],
@@ -1223,7 +1223,7 @@
         }
       },
       {
-        "line": 188,
+        "line": 125,
         "arguments": [
           "'--clash_A'"
         ],
@@ -1234,7 +1234,7 @@
         }
       },
       {
-        "line": 190,
+        "line": 127,
         "arguments": [
           "'--max_ring_max'"
         ],
@@ -1245,7 +1245,7 @@
         }
       },
       {
-        "line": 194,
+        "line": 131,
         "arguments": [
           "'--n_steps'"
         ],
@@ -1255,7 +1255,7 @@
         }
       },
       {
-        "line": 195,
+        "line": 132,
         "arguments": [
           "'--solver'"
         ],
@@ -1265,7 +1265,7 @@
         }
       },
       {
-        "line": 196,
+        "line": 133,
         "arguments": [
           "'--sigma_init'"
         ],
@@ -1275,7 +1275,7 @@
         }
       },
       {
-        "line": 197,
+        "line": 134,
         "arguments": [
           "'--sigma_min'"
         ],
@@ -1285,7 +1285,7 @@
         }
       },
       {
-        "line": 198,
+        "line": 135,
         "arguments": [
           "'--pocket_cutoff_A'"
         ],
@@ -1296,7 +1296,7 @@
         }
       },
       {
-        "line": 202,
+        "line": 139,
         "arguments": [
           "'--n_atoms_mode'"
         ],
@@ -1307,7 +1307,7 @@
         }
       },
       {
-        "line": 212,
+        "line": 146,
         "arguments": [
           "'--n_atoms_prior'"
         ],
@@ -1318,7 +1318,7 @@
         }
       },
       {
-        "line": 214,
+        "line": 148,
         "arguments": [
           "'--n_atoms_fixed'"
         ],
@@ -1328,7 +1328,7 @@
         }
       },
       {
-        "line": 215,
+        "line": 149,
         "arguments": [
           "'--n_atoms_min'"
         ],
@@ -1338,7 +1338,7 @@
         }
       },
       {
-        "line": 216,
+        "line": 150,
         "arguments": [
           "'--n_atoms_max'"
         ],
@@ -1349,7 +1349,7 @@
         }
       },
       {
-        "line": 220,
+        "line": 154,
         "arguments": [
           "'--pocket_radius'"
         ],
@@ -1360,7 +1360,7 @@
         }
       },
       {
-        "line": 223,
+        "line": 157,
         "arguments": [
           "'--pocket_max_atoms'"
         ],
@@ -1371,7 +1371,7 @@
         }
       },
       {
-        "line": 227,
+        "line": 161,
         "arguments": [
           "'--vina_exe'"
         ],
@@ -1381,7 +1381,7 @@
         }
       },
       {
-        "line": 230,
+        "line": 164,
         "arguments": [
           "'--vina_box_size'"
         ],
@@ -1392,7 +1392,7 @@
         }
       },
       {
-        "line": 232,
+        "line": 166,
         "arguments": [
           "'--vina_timeout'"
         ],
@@ -1403,7 +1403,7 @@
         }
       },
       {
-        "line": 234,
+        "line": 168,
         "arguments": [
           "'--vina_mmff_relax'"
         ],
@@ -1414,7 +1414,7 @@
         }
       },
       {
-        "line": 236,
+        "line": 170,
         "arguments": [
           "'--no_vina_mmff_relax'"
         ],
@@ -1424,7 +1424,7 @@
         }
       },
       {
-        "line": 237,
+        "line": 171,
         "arguments": [
           "'--vina_dock'"
         ],
@@ -1435,7 +1435,7 @@
         }
       },
       {
-        "line": 240,
+        "line": 174,
         "arguments": [
           "'--vina_exhaustiveness'"
         ],
@@ -1446,7 +1446,7 @@
         }
       },
       {
-        "line": 242,
+        "line": 176,
         "arguments": [
           "'--obabel_exe'"
         ],
@@ -1456,7 +1456,7 @@
         }
       },
       {
-        "line": 246,
+        "line": 180,
         "arguments": [
           "'--tanimoto_threshold'"
         ],
@@ -1467,7 +1467,7 @@
         }
       },
       {
-        "line": 250,
+        "line": 184,
         "arguments": [
           "'--output_dir'"
         ],
@@ -1477,7 +1477,7 @@
         }
       },
       {
-        "line": 252,
+        "line": 186,
         "arguments": [
           "'--resume'"
         ],
@@ -1487,7 +1487,7 @@
         }
       },
       {
-        "line": 254,
+        "line": 188,
         "arguments": [
           "'--limit_pockets'"
         ],
@@ -1498,7 +1498,7 @@
         }
       },
       {
-        "line": 256,
+        "line": 190,
         "arguments": [
           "'--shuffle_pockets'"
         ],
@@ -1508,7 +1508,7 @@
         }
       },
       {
-        "line": 258,
+        "line": 192,
         "arguments": [
           "'--shard'"
         ],
@@ -1518,7 +1518,7 @@
         }
       },
       {
-        "line": 267,
+        "line": 197,
         "arguments": [
           "'--save_traj'"
         ],
@@ -1529,7 +1529,7 @@
         }
       },
       {
-        "line": 269,
+        "line": 199,
         "arguments": [
           "'--traj_ts'"
         ],
@@ -1540,7 +1540,7 @@
         }
       },
       {
-        "line": 271,
+        "line": 201,
         "arguments": [
           "'--traj_row'"
         ],
@@ -1551,7 +1551,7 @@
         }
       },
       {
-        "line": 273,
+        "line": 203,
         "arguments": [
           "'--reconstruct_mode'"
         ],
@@ -1562,7 +1562,7 @@
         }
       },
       {
-        "line": 277,
+        "line": 207,
         "arguments": [
           "'--seed'"
         ],
@@ -1572,7 +1572,7 @@
         }
       },
       {
-        "line": 278,
+        "line": 208,
         "arguments": [
           "'--dry_run'"
         ],
@@ -1584,7 +1584,7 @@
     ],
     "dataset/spindr_leak_filter.py": [
       {
-        "line": 75,
+        "line": 58,
         "arguments": [
           "'--benchmark_pockets'"
         ],
@@ -1594,7 +1594,7 @@
         }
       },
       {
-        "line": 76,
+        "line": 59,
         "arguments": [
           "'--spindr_root'"
         ],
@@ -1604,7 +1604,7 @@
         }
       },
       {
-        "line": 77,
+        "line": 60,
         "arguments": [
           "'--spindr_splits'"
         ],
@@ -1614,7 +1614,7 @@
         }
       },
       {
-        "line": 78,
+        "line": 61,
         "arguments": [
           "'--min_seq_id'"
         ],
@@ -1625,7 +1625,7 @@
         }
       },
       {
-        "line": 79,
+        "line": 62,
         "arguments": [
           "'--min_aln_len'"
         ],
@@ -1636,7 +1636,7 @@
         }
       },
       {
-        "line": 80,
+        "line": 63,
         "arguments": [
           "'--out_dir'"
         ],
@@ -1645,7 +1645,7 @@
         }
       },
       {
-        "line": 81,
+        "line": 64,
         "arguments": [
           "'--mmseqs'"
         ],
@@ -1656,7 +1656,7 @@
     ],
     "evaluation/strain_energy_eval.py": [
       {
-        "line": 127,
+        "line": 91,
         "arguments": [
           "'--benchmark_dir'"
         ],
@@ -1666,7 +1666,7 @@
         }
       },
       {
-        "line": 128,
+        "line": 92,
         "arguments": [
           "'--out_dir'"
         ],
@@ -1676,7 +1676,7 @@
         }
       },
       {
-        "line": 129,
+        "line": 93,
         "arguments": [
           "'--sdf_name'"
         ],
@@ -1685,7 +1685,7 @@
         }
       },
       {
-        "line": 130,
+        "line": 94,
         "arguments": [
           "'--max_iters'"
         ],
@@ -1695,7 +1695,7 @@
         }
       },
       {
-        "line": 131,
+        "line": 95,
         "arguments": [
           "'--per_mol'"
         ],
@@ -1707,7 +1707,7 @@
     ],
     "evaluation/20260930_multianchor_vina_dock.py": [
       {
-        "line": 499,
+        "line": 492,
         "arguments": [
           "'--work_dir'"
         ],
@@ -1716,7 +1716,7 @@
         }
       },
       {
-        "line": 500,
+        "line": 493,
         "arguments": [
           "'--out_dir'"
         ],
@@ -1725,7 +1725,7 @@
         }
       },
       {
-        "line": 501,
+        "line": 494,
         "arguments": [
           "'--expect_pockets'"
         ],
@@ -1735,7 +1735,7 @@
         }
       },
       {
-        "line": 502,
+        "line": 495,
         "arguments": [
           "'--expect_generated'"
         ],
@@ -1745,7 +1745,7 @@
         }
       },
       {
-        "line": 505,
+        "line": 498,
         "arguments": [
           "'--dataset_dir'"
         ],
@@ -1754,7 +1754,7 @@
         }
       },
       {
-        "line": 506,
+        "line": 499,
         "arguments": [
           "'--outdir'"
         ],
@@ -1763,7 +1763,7 @@
         }
       },
       {
-        "line": 507,
+        "line": 500,
         "arguments": [
           "'--vina_exe'"
         ],
@@ -1772,7 +1772,7 @@
         }
       },
       {
-        "line": 508,
+        "line": 501,
         "arguments": [
           "'--obabel_exe'"
         ],
@@ -1781,7 +1781,7 @@
         }
       },
       {
-        "line": 509,
+        "line": 502,
         "arguments": [
           "'--box_size'"
         ],
@@ -1791,7 +1791,7 @@
         }
       },
       {
-        "line": 510,
+        "line": 503,
         "arguments": [
           "'--exhaustiveness'"
         ],
@@ -1801,7 +1801,7 @@
         }
       },
       {
-        "line": 511,
+        "line": 504,
         "arguments": [
           "'--cpu'"
         ],
@@ -1811,7 +1811,7 @@
         }
       },
       {
-        "line": 512,
+        "line": 505,
         "arguments": [
           "'--seed'"
         ],
@@ -1821,7 +1821,7 @@
         }
       },
       {
-        "line": 513,
+        "line": 506,
         "arguments": [
           "'--dock_timeout'"
         ],
@@ -1831,7 +1831,7 @@
         }
       },
       {
-        "line": 514,
+        "line": 507,
         "arguments": [
           "'--conversion_timeout'"
         ],
@@ -1841,7 +1841,7 @@
         }
       },
       {
-        "line": 515,
+        "line": 508,
         "arguments": [
           "'--resume'"
         ],
@@ -1852,7 +1852,7 @@
     ],
     "building_blocks/20261002_multianchor_full.py": [
       {
-        "line": 860,
+        "line": 852,
         "arguments": [
           "'--enamine_sdf'"
         ],
@@ -1861,7 +1861,7 @@
         }
       },
       {
-        "line": 860,
+        "line": 852,
         "arguments": [
           "'--index_dir'"
         ],
@@ -1870,7 +1870,16 @@
         }
       },
       {
-        "line": 865,
+        "line": 856,
+        "arguments": [
+          "'--' + name"
+        ],
+        "settings": {
+          "required": "True"
+        }
+      },
+      {
+        "line": 857,
         "arguments": [
           "'--expect_pockets'"
         ],
@@ -1880,7 +1889,7 @@
         }
       },
       {
-        "line": 866,
+        "line": 858,
         "arguments": [
           "'--min_similarity'"
         ],
@@ -1890,13 +1899,127 @@
         }
       },
       {
-        "line": 867,
+        "line": 859,
         "arguments": [
           "'--mcs_timeout'"
         ],
         "settings": {
           "type": "int",
           "default": "10"
+        }
+      },
+      {
+        "line": 860,
+        "arguments": [
+          "'--resume'"
+        ],
+        "settings": {
+          "action": "'store_true'"
+        }
+      },
+      {
+        "line": 862,
+        "arguments": [
+          "'--work_dir'"
+        ],
+        "settings": {
+          "required": "True"
+        }
+      },
+      {
+        "line": 862,
+        "arguments": [
+          "'--ckpt'"
+        ],
+        "settings": {
+          "required": "True"
+        }
+      },
+      {
+        "line": 863,
+        "arguments": [
+          "'--gpus'"
+        ],
+        "settings": {
+          "default": "'5,6,7'"
+        }
+      },
+      {
+        "line": 863,
+        "arguments": [
+          "'--samples_per_pair'"
+        ],
+        "settings": {
+          "type": "int",
+          "default": "20"
+        }
+      },
+      {
+        "line": 864,
+        "arguments": [
+          "'--batch_size'"
+        ],
+        "settings": {
+          "type": "int",
+          "default": "10"
+        }
+      },
+      {
+        "line": 864,
+        "arguments": [
+          "'--max_passes'"
+        ],
+        "settings": {
+          "type": "int",
+          "default": "5"
+        }
+      },
+      {
+        "line": 865,
+        "arguments": [
+          "'--target_per_pocket'"
+        ],
+        "settings": {
+          "type": "int",
+          "default": "100"
+        }
+      },
+      {
+        "line": 865,
+        "arguments": [
+          "'--seed'"
+        ],
+        "settings": {
+          "type": "int",
+          "default": "42"
+        }
+      },
+      {
+        "line": 866,
+        "arguments": [
+          "'--resume'"
+        ],
+        "settings": {
+          "action": "'store_true'"
+        }
+      },
+      {
+        "line": 867,
+        "arguments": [
+          "'--work_dir'"
+        ],
+        "settings": {
+          "required": "True"
+        }
+      },
+      {
+        "line": 867,
+        "arguments": [
+          "'--shard'"
+        ],
+        "settings": {
+          "type": "int",
+          "required": "True"
         }
       },
       {
@@ -1909,132 +2032,9 @@
         }
       },
       {
-        "line": 870,
+        "line": 869,
         "arguments": [
           "'--work_dir'"
-        ],
-        "settings": {
-          "required": "True"
-        }
-      },
-      {
-        "line": 870,
-        "arguments": [
-          "'--ckpt'"
-        ],
-        "settings": {
-          "required": "True"
-        }
-      },
-      {
-        "line": 871,
-        "arguments": [
-          "'--gpus'"
-        ],
-        "settings": {
-          "default": "'5,6,7'"
-        }
-      },
-      {
-        "line": 871,
-        "arguments": [
-          "'--samples_per_pair'"
-        ],
-        "settings": {
-          "type": "int",
-          "default": "20"
-        }
-      },
-      {
-        "line": 872,
-        "arguments": [
-          "'--batch_size'"
-        ],
-        "settings": {
-          "type": "int",
-          "default": "10"
-        }
-      },
-      {
-        "line": 872,
-        "arguments": [
-          "'--max_passes'"
-        ],
-        "settings": {
-          "type": "int",
-          "default": "5"
-        }
-      },
-      {
-        "line": 873,
-        "arguments": [
-          "'--target_per_pocket'"
-        ],
-        "settings": {
-          "type": "int",
-          "default": "100"
-        }
-      },
-      {
-        "line": 873,
-        "arguments": [
-          "'--seed'"
-        ],
-        "settings": {
-          "type": "int",
-          "default": "42"
-        }
-      },
-      {
-        "line": 874,
-        "arguments": [
-          "'--resume'"
-        ],
-        "settings": {
-          "action": "'store_true'"
-        }
-      },
-      {
-        "line": 875,
-        "arguments": [
-          "'--work_dir'"
-        ],
-        "settings": {
-          "required": "True"
-        }
-      },
-      {
-        "line": 875,
-        "arguments": [
-          "'--shard'"
-        ],
-        "settings": {
-          "type": "int",
-          "required": "True"
-        }
-      },
-      {
-        "line": 876,
-        "arguments": [
-          "'--resume'"
-        ],
-        "settings": {
-          "action": "'store_true'"
-        }
-      },
-      {
-        "line": 877,
-        "arguments": [
-          "'--work_dir'"
-        ],
-        "settings": {
-          "required": "True"
-        }
-      },
-      {
-        "line": 864,
-        "arguments": [
-          "'--' + name"
         ],
         "settings": {
           "required": "True"
@@ -2043,7 +2043,7 @@
     ],
     "evaluation/20261005_multianchor_full_vina.py": [
       {
-        "line": 441,
+        "line": 435,
         "arguments": [
           "'--work_dir'"
         ],
@@ -2052,7 +2052,7 @@
         }
       },
       {
-        "line": 442,
+        "line": 436,
         "arguments": [
           "'--out_dir'"
         ],
@@ -2061,7 +2061,7 @@
         }
       },
       {
-        "line": 443,
+        "line": 437,
         "arguments": [
           "'--expect_pockets'"
         ],
@@ -2071,7 +2071,7 @@
         }
       },
       {
-        "line": 444,
+        "line": 438,
         "arguments": [
           "'--expect_generated'"
         ],
@@ -2081,7 +2081,7 @@
         }
       },
       {
-        "line": 447,
+        "line": 441,
         "arguments": [
           "'--dataset_dir'"
         ],
@@ -2090,7 +2090,7 @@
         }
       },
       {
-        "line": 448,
+        "line": 442,
         "arguments": [
           "'--vina_exe'"
         ],
@@ -2099,7 +2099,7 @@
         }
       },
       {
-        "line": 449,
+        "line": 443,
         "arguments": [
           "'--obabel_exe'"
         ],
@@ -2108,7 +2108,7 @@
         }
       },
       {
-        "line": 450,
+        "line": 444,
         "arguments": [
           "'--cpu'"
         ],
@@ -2118,7 +2118,7 @@
         }
       },
       {
-        "line": 451,
+        "line": 445,
         "arguments": [
           "'--dock_timeout'"
         ],
@@ -2128,7 +2128,7 @@
         }
       },
       {
-        "line": 452,
+        "line": 446,
         "arguments": [
           "'--conversion_timeout'"
         ],
@@ -2138,7 +2138,7 @@
         }
       },
       {
-        "line": 453,
+        "line": 447,
         "arguments": [
           "'--report_interval'"
         ],
@@ -2148,7 +2148,7 @@
         }
       },
       {
-        "line": 454,
+        "line": 448,
         "arguments": [
           "'--resume'"
         ],
@@ -2157,7 +2157,7 @@
         }
       },
       {
-        "line": 455,
+        "line": 449,
         "arguments": [
           "'--retry_failed'"
         ],
@@ -2168,7 +2168,7 @@
     ],
     "evaluation/20261005_vina_precision_frozen.py": [
       {
-        "line": 208,
+        "line": 202,
         "arguments": [
           "'--dataset_dir'"
         ],
@@ -2177,7 +2177,7 @@
         }
       },
       {
-        "line": 209,
+        "line": 203,
         "arguments": [
           "'--outdir'"
         ],
@@ -2186,7 +2186,7 @@
         }
       },
       {
-        "line": 210,
+        "line": 204,
         "arguments": [
           "'--expect_tasks'"
         ],
@@ -2196,7 +2196,7 @@
         }
       },
       {
-        "line": 211,
+        "line": 205,
         "arguments": [
           "'--expect_failed'"
         ],
@@ -2206,7 +2206,7 @@
         }
       },
       {
-        "line": 212,
+        "line": 206,
         "arguments": [
           "'--original_script'"
         ],
@@ -2217,7 +2217,7 @@
     ],
     "evaluation/20261005_vina_protocol_frozen.py": [
       {
-        "line": 499,
+        "line": 492,
         "arguments": [
           "'--work_dir'"
         ],
@@ -2226,7 +2226,7 @@
         }
       },
       {
-        "line": 500,
+        "line": 493,
         "arguments": [
           "'--out_dir'"
         ],
@@ -2235,7 +2235,7 @@
         }
       },
       {
-        "line": 501,
+        "line": 494,
         "arguments": [
           "'--expect_pockets'"
         ],
@@ -2245,7 +2245,7 @@
         }
       },
       {
-        "line": 502,
+        "line": 495,
         "arguments": [
           "'--expect_generated'"
         ],
@@ -2255,7 +2255,7 @@
         }
       },
       {
-        "line": 505,
+        "line": 498,
         "arguments": [
           "'--dataset_dir'"
         ],
@@ -2264,7 +2264,7 @@
         }
       },
       {
-        "line": 506,
+        "line": 499,
         "arguments": [
           "'--outdir'"
         ],
@@ -2273,7 +2273,7 @@
         }
       },
       {
-        "line": 507,
+        "line": 500,
         "arguments": [
           "'--vina_exe'"
         ],
@@ -2282,7 +2282,7 @@
         }
       },
       {
-        "line": 508,
+        "line": 501,
         "arguments": [
           "'--obabel_exe'"
         ],
@@ -2291,7 +2291,7 @@
         }
       },
       {
-        "line": 509,
+        "line": 502,
         "arguments": [
           "'--box_size'"
         ],
@@ -2301,7 +2301,7 @@
         }
       },
       {
-        "line": 510,
+        "line": 503,
         "arguments": [
           "'--exhaustiveness'"
         ],
@@ -2311,7 +2311,7 @@
         }
       },
       {
-        "line": 511,
+        "line": 504,
         "arguments": [
           "'--cpu'"
         ],
@@ -2321,7 +2321,7 @@
         }
       },
       {
-        "line": 512,
+        "line": 505,
         "arguments": [
           "'--seed'"
         ],
@@ -2331,7 +2331,7 @@
         }
       },
       {
-        "line": 513,
+        "line": 506,
         "arguments": [
           "'--dock_timeout'"
         ],
@@ -2341,7 +2341,7 @@
         }
       },
       {
-        "line": 514,
+        "line": 507,
         "arguments": [
           "'--conversion_timeout'"
         ],
@@ -2351,7 +2351,7 @@
         }
       },
       {
-        "line": 515,
+        "line": 508,
         "arguments": [
           "'--resume'"
         ],
@@ -2400,7 +2400,7 @@
     ],
     "evaluation/20261030_singleblock_vina.py": [
       {
-        "line": 238,
+        "line": 237,
         "arguments": [
           "'--work-dir'"
         ],
@@ -2409,7 +2409,7 @@
         }
       },
       {
-        "line": 238,
+        "line": 237,
         "arguments": [
           "'--out-dir'"
         ],
@@ -2418,7 +2418,7 @@
         }
       },
       {
-        "line": 239,
+        "line": 238,
         "arguments": [
           "'--expect-pockets'"
         ],
@@ -2428,7 +2428,7 @@
         }
       },
       {
-        "line": 239,
+        "line": 238,
         "arguments": [
           "'--expect-generated'"
         ],
@@ -2438,7 +2438,7 @@
         }
       },
       {
-        "line": 241,
+        "line": 240,
         "arguments": [
           "'--dataset-dir'"
         ],
@@ -2447,7 +2447,7 @@
         }
       },
       {
-        "line": 242,
+        "line": 241,
         "arguments": [
           "'--vina-exe'"
         ],
@@ -2456,7 +2456,7 @@
         }
       },
       {
-        "line": 242,
+        "line": 241,
         "arguments": [
           "'--obabel-exe'"
         ],
@@ -2465,7 +2465,7 @@
         }
       },
       {
-        "line": 243,
+        "line": 242,
         "arguments": [
           "'--cpu'"
         ],
@@ -2475,7 +2475,17 @@
         }
       },
       {
-        "line": 245,
+        "line": 243,
+        "arguments": [
+          "'--' + name"
+        ],
+        "settings": {
+          "type": "float",
+          "default": "value"
+        }
+      },
+      {
+        "line": 244,
         "arguments": [
           "'--resume'"
         ],
@@ -2484,12 +2494,21 @@
         }
       },
       {
-        "line": 245,
+        "line": 244,
         "arguments": [
           "'--retry-failed'"
         ],
         "settings": {
           "action": "'store_true'"
+        }
+      },
+      {
+        "line": 245,
+        "arguments": [
+          "'--dataset-dir'"
+        ],
+        "settings": {
+          "required": "True"
         }
       },
       {
@@ -2499,25 +2518,6 @@
         ],
         "settings": {
           "required": "True"
-        }
-      },
-      {
-        "line": 247,
-        "arguments": [
-          "'--dataset-dir'"
-        ],
-        "settings": {
-          "required": "True"
-        }
-      },
-      {
-        "line": 244,
-        "arguments": [
-          "'--' + name"
-        ],
-        "settings": {
-          "type": "float",
-          "default": "value"
         }
       }
     ],
@@ -2781,7 +2781,7 @@
     ],
     "building_blocks/enamine_similarity.py": [
       {
-        "line": 349,
+        "line": 215,
         "arguments": [
           "'--gen_root'"
         ],
@@ -2790,7 +2790,7 @@
         }
       },
       {
-        "line": 350,
+        "line": 216,
         "arguments": [
           "'--ref'"
         ],
@@ -2800,7 +2800,7 @@
         }
       },
       {
-        "line": 351,
+        "line": 217,
         "arguments": [
           "'--out_dir'"
         ],
@@ -2809,7 +2809,7 @@
         }
       },
       {
-        "line": 352,
+        "line": 218,
         "arguments": [
           "'--ref_smiles_col'"
         ],
@@ -2819,7 +2819,7 @@
         }
       },
       {
-        "line": 353,
+        "line": 219,
         "arguments": [
           "'--ref_id_col'"
         ],
@@ -2829,7 +2829,7 @@
         }
       },
       {
-        "line": 354,
+        "line": 220,
         "arguments": [
           "'--radius'"
         ],
@@ -2839,7 +2839,7 @@
         }
       },
       {
-        "line": 355,
+        "line": 221,
         "arguments": [
           "'--n_bits'"
         ],
@@ -2849,7 +2849,7 @@
         }
       },
       {
-        "line": 356,
+        "line": 222,
         "arguments": [
           "'--chunk'"
         ],
@@ -2859,7 +2859,7 @@
         }
       },
       {
-        "line": 357,
+        "line": 223,
         "arguments": [
           "'--max_ref'"
         ],
@@ -2869,7 +2869,7 @@
         }
       },
       {
-        "line": 358,
+        "line": 224,
         "arguments": [
           "'--top_n'"
         ],
@@ -2879,7 +2879,7 @@
         }
       },
       {
-        "line": 359,
+        "line": 225,
         "arguments": [
           "'--no_strip_salts'"
         ],
@@ -2888,7 +2888,7 @@
         }
       },
       {
-        "line": 360,
+        "line": 226,
         "arguments": [
           "'--use_inchikey'"
         ],
@@ -2897,7 +2897,7 @@
         }
       },
       {
-        "line": 361,
+        "line": 227,
         "arguments": [
           "'--scaffold'"
         ],
@@ -2907,7 +2907,7 @@
         }
       },
       {
-        "line": 363,
+        "line": 229,
         "arguments": [
           "'--fragments'"
         ],
@@ -2917,7 +2917,7 @@
         }
       },
       {
-        "line": 365,
+        "line": 231,
         "arguments": [
           "'--frag_min_heavy'"
         ],
@@ -2927,7 +2927,7 @@
         }
       },
       {
-        "line": 366,
+        "line": 232,
         "arguments": [
           "'--rank_by'"
         ],
@@ -2938,7 +2938,7 @@
         }
       },
       {
-        "line": 371,
+        "line": 237,
         "arguments": [
           "'--tversky_a'"
         ],
@@ -2948,7 +2948,7 @@
         }
       },
       {
-        "line": 372,
+        "line": 238,
         "arguments": [
           "'--tversky_b'"
         ],
@@ -2958,7 +2958,7 @@
         }
       },
       {
-        "line": 373,
+        "line": 239,
         "arguments": [
           "'--min_onbits_path'"
         ],
@@ -2969,7 +2969,7 @@
         }
       },
       {
-        "line": 376,
+        "line": 242,
         "arguments": [
           "'--min_onbits'"
         ],
@@ -2980,7 +2980,7 @@
         }
       },
       {
-        "line": 379,
+        "line": 245,
         "arguments": [
           "'--substruct'"
         ],
@@ -2990,7 +2990,7 @@
         }
       },
       {
-        "line": 385,
+        "line": 251,
         "arguments": [
           "'--substruct_fast'"
         ],
@@ -3000,7 +3000,7 @@
         }
       },
       {
-        "line": 388,
+        "line": 254,
         "arguments": [
           "'--progress'"
         ],
@@ -3010,7 +3010,7 @@
         }
       },
       {
-        "line": 389,
+        "line": 255,
         "arguments": [
           "'--frag_shard'"
         ],
@@ -3022,7 +3022,7 @@
     ],
     "building_blocks/make_anchor_spec.py": [
       {
-        "line": 160,
+        "line": 119,
         "arguments": [
           "'--run_dir'"
         ],
@@ -3032,7 +3032,7 @@
         }
       },
       {
-        "line": 161,
+        "line": 120,
         "arguments": [
           "'--out'"
         ],
@@ -3042,7 +3042,7 @@
         }
       },
       {
-        "line": 162,
+        "line": 121,
         "arguments": [
           "'--out_csv'"
         ],
@@ -3052,7 +3052,7 @@
         }
       },
       {
-        "line": 163,
+        "line": 122,
         "arguments": [
           "'--n_frags'"
         ],
@@ -3062,7 +3062,7 @@
         }
       },
       {
-        "line": 164,
+        "line": 123,
         "arguments": [
           "'--frag_min_atoms'"
         ],
@@ -3072,7 +3072,7 @@
         }
       },
       {
-        "line": 165,
+        "line": 124,
         "arguments": [
           "'--frag_max_atoms'"
         ],
@@ -3083,7 +3083,7 @@
         }
       },
       {
-        "line": 166,
+        "line": 125,
         "arguments": [
           "'--which'"
         ],
@@ -3093,7 +3093,7 @@
         }
       },
       {
-        "line": 167,
+        "line": 126,
         "arguments": [
           "'--pick_mode'"
         ],
@@ -3104,7 +3104,7 @@
         }
       },
       {
-        "line": 170,
+        "line": 129,
         "arguments": [
           "'--pick_index'"
         ],
@@ -3115,7 +3115,7 @@
         }
       },
       {
-        "line": 172,
+        "line": 131,
         "arguments": [
           "'--training_dir'"
         ],
@@ -3124,7 +3124,7 @@
         }
       },
       {
-        "line": 173,
+        "line": 132,
         "arguments": [
           "'--limit_pockets'"
         ],
@@ -3136,7 +3136,7 @@
     ],
     "building_blocks/multianchor_validation.py": [
       {
-        "line": 861,
+        "line": 855,
         "arguments": [
           "'--source_run'"
         ],
@@ -3145,7 +3145,7 @@
         }
       },
       {
-        "line": 862,
+        "line": 856,
         "arguments": [
           "'--benchmark_root'"
         ],
@@ -3154,7 +3154,7 @@
         }
       },
       {
-        "line": 863,
+        "line": 857,
         "arguments": [
           "'--work_dir'"
         ],
@@ -3163,7 +3163,7 @@
         }
       },
       {
-        "line": 864,
+        "line": 858,
         "arguments": [
           "'--max_pockets'"
         ],
@@ -3173,7 +3173,7 @@
         }
       },
       {
-        "line": 865,
+        "line": 859,
         "arguments": [
           "'--frag_min_atoms'"
         ],
@@ -3183,7 +3183,7 @@
         }
       },
       {
-        "line": 866,
+        "line": 860,
         "arguments": [
           "'--frag_max_atoms'"
         ],
@@ -3193,7 +3193,7 @@
         }
       },
       {
-        "line": 867,
+        "line": 861,
         "arguments": [
           "'--budget_offsets'"
         ],
@@ -3202,7 +3202,7 @@
         }
       },
       {
-        "line": 868,
+        "line": 862,
         "arguments": [
           "'--source_gate_mode'"
         ],
@@ -3213,7 +3213,7 @@
         }
       },
       {
-        "line": 870,
+        "line": 864,
         "arguments": [
           "'--second_gate_mode'"
         ],
@@ -3224,7 +3224,7 @@
         }
       },
       {
-        "line": 872,
+        "line": 866,
         "arguments": [
           "'--allow_legacy_source_without_gate_metadata'"
         ],
@@ -3234,7 +3234,7 @@
         }
       },
       {
-        "line": 886,
+        "line": 871,
         "arguments": [
           "'--work_dir'"
         ],
@@ -3243,72 +3243,7 @@
         }
       },
       {
-        "line": 887,
-        "arguments": [
-          "'--clash_scale'"
-        ],
-        "settings": {
-          "type": "float",
-          "default": "0.65"
-        }
-      },
-      {
-        "line": 890,
-        "arguments": [
-          "'--work_dir'"
-        ],
-        "settings": {
-          "required": "True"
-        }
-      },
-      {
-        "line": 891,
-        "arguments": [
-          "'--vina_exe'"
-        ],
-        "settings": {
-          "default": "''"
-        }
-      },
-      {
-        "line": 892,
-        "arguments": [
-          "'--vina_root'"
-        ],
-        "settings": {
-          "default": "'/nvme/zhaosh/vina'"
-        }
-      },
-      {
-        "line": 893,
-        "arguments": [
-          "'--obabel_exe'"
-        ],
-        "settings": {
-          "default": "'obabel'"
-        }
-      },
-      {
-        "line": 894,
-        "arguments": [
-          "'--score_output'"
-        ],
-        "settings": {
-          "default": "''",
-          "help": "'New output directory; allows retrying only the scoring step'"
-        }
-      },
-      {
-        "line": 877,
-        "arguments": [
-          "'--work_dir'"
-        ],
-        "settings": {
-          "required": "True"
-        }
-      },
-      {
-        "line": 878,
+        "line": 872,
         "arguments": [
           "'--ckpt'"
         ],
@@ -3317,7 +3252,7 @@
         }
       },
       {
-        "line": 879,
+        "line": 873,
         "arguments": [
           "'--target_valid'"
         ],
@@ -3327,7 +3262,7 @@
         }
       },
       {
-        "line": 880,
+        "line": 874,
         "arguments": [
           "'--max_rounds'"
         ],
@@ -3337,7 +3272,7 @@
         }
       },
       {
-        "line": 881,
+        "line": 875,
         "arguments": [
           "'--seed'"
         ],
@@ -3347,7 +3282,7 @@
         }
       },
       {
-        "line": 883,
+        "line": 877,
         "arguments": [
           "'--offset'"
         ],
@@ -3355,11 +3290,76 @@
           "type": "int",
           "required": "True"
         }
+      },
+      {
+        "line": 880,
+        "arguments": [
+          "'--work_dir'"
+        ],
+        "settings": {
+          "required": "True"
+        }
+      },
+      {
+        "line": 881,
+        "arguments": [
+          "'--clash_scale'"
+        ],
+        "settings": {
+          "type": "float",
+          "default": "0.65"
+        }
+      },
+      {
+        "line": 884,
+        "arguments": [
+          "'--work_dir'"
+        ],
+        "settings": {
+          "required": "True"
+        }
+      },
+      {
+        "line": 885,
+        "arguments": [
+          "'--vina_exe'"
+        ],
+        "settings": {
+          "default": "''"
+        }
+      },
+      {
+        "line": 886,
+        "arguments": [
+          "'--vina_root'"
+        ],
+        "settings": {
+          "default": "'/nvme/zhaosh/vina'"
+        }
+      },
+      {
+        "line": 887,
+        "arguments": [
+          "'--obabel_exe'"
+        ],
+        "settings": {
+          "default": "'obabel'"
+        }
+      },
+      {
+        "line": 888,
+        "arguments": [
+          "'--score_output'"
+        ],
+        "settings": {
+          "default": "''",
+          "help": "'New output directory; allows retrying only the scoring step'"
+        }
       }
     ],
     "building_blocks/replace_enamine_anchors.py": [
       {
-        "line": 359,
+        "line": 350,
         "arguments": [
           "'--self_work_dir'"
         ],
@@ -3368,7 +3368,7 @@
         }
       },
       {
-        "line": 360,
+        "line": 351,
         "arguments": [
           "'--enamine_sdf'"
         ],
@@ -3377,7 +3377,7 @@
         }
       },
       {
-        "line": 361,
+        "line": 352,
         "arguments": [
           "'--out_work_dir'"
         ],
@@ -3386,7 +3386,7 @@
         }
       },
       {
-        "line": 362,
+        "line": 353,
         "arguments": [
           "'--top_k'"
         ],
@@ -3396,7 +3396,7 @@
         }
       },
       {
-        "line": 363,
+        "line": 354,
         "arguments": [
           "'--max_geometry_attempts'"
         ],
@@ -3407,7 +3407,7 @@
         }
       },
       {
-        "line": 365,
+        "line": 356,
         "arguments": [
           "'--min_similarity'"
         ],
@@ -3418,7 +3418,7 @@
         }
       },
       {
-        "line": 367,
+        "line": 358,
         "arguments": [
           "'--max_rmsd'"
         ],
@@ -3428,7 +3428,7 @@
         }
       },
       {
-        "line": 368,
+        "line": 359,
         "arguments": [
           "'--max_size_delta'"
         ],
@@ -3439,7 +3439,7 @@
         }
       },
       {
-        "line": 370,
+        "line": 361,
         "arguments": [
           "'--clash_scale'"
         ],
@@ -3449,7 +3449,7 @@
         }
       },
       {
-        "line": 371,
+        "line": 362,
         "arguments": [
           "'--max_anchor_clash_atoms'"
         ],
@@ -3459,7 +3459,7 @@
         }
       },
       {
-        "line": 372,
+        "line": 363,
         "arguments": [
           "'--n_conformers'"
         ],
@@ -3469,7 +3469,7 @@
         }
       },
       {
-        "line": 373,
+        "line": 364,
         "arguments": [
           "'--max_ref'"
         ],
@@ -3480,7 +3480,7 @@
         }
       },
       {
-        "line": 374,
+        "line": 365,
         "arguments": [
           "'--seed'"
         ],
@@ -3492,7 +3492,7 @@
     ],
     "building_blocks/replace_enamine_pool.py": [
       {
-        "line": 440,
+        "line": 433,
         "arguments": [
           "'--self_work_dir'"
         ],
@@ -3501,7 +3501,7 @@
         }
       },
       {
-        "line": 441,
+        "line": 434,
         "arguments": [
           "'--enamine_sdf'"
         ],
@@ -3510,7 +3510,7 @@
         }
       },
       {
-        "line": 442,
+        "line": 435,
         "arguments": [
           "'--out_work_dir'"
         ],
@@ -3519,7 +3519,7 @@
         }
       },
       {
-        "line": 443,
+        "line": 436,
         "arguments": [
           "'--frag_min_atoms'"
         ],
@@ -3529,7 +3529,7 @@
         }
       },
       {
-        "line": 444,
+        "line": 437,
         "arguments": [
           "'--frag_max_atoms'"
         ],
@@ -3539,7 +3539,7 @@
         }
       },
       {
-        "line": 445,
+        "line": 438,
         "arguments": [
           "'--interface_policy'"
         ],
@@ -3550,7 +3550,7 @@
         }
       },
       {
-        "line": 447,
+        "line": 440,
         "arguments": [
           "'--max_variants_per_pocket'"
         ],
@@ -3561,7 +3561,7 @@
         }
       },
       {
-        "line": 449,
+        "line": 442,
         "arguments": [
           "'--top_k'"
         ],
@@ -3571,7 +3571,7 @@
         }
       },
       {
-        "line": 450,
+        "line": 443,
         "arguments": [
           "'--max_geometry_attempts'"
         ],
@@ -3582,7 +3582,7 @@
         }
       },
       {
-        "line": 452,
+        "line": 445,
         "arguments": [
           "'--min_similarity'"
         ],
@@ -3592,7 +3592,7 @@
         }
       },
       {
-        "line": 453,
+        "line": 446,
         "arguments": [
           "'--max_rmsd'"
         ],
@@ -3602,7 +3602,7 @@
         }
       },
       {
-        "line": 454,
+        "line": 447,
         "arguments": [
           "'--max_size_delta'"
         ],
@@ -3612,7 +3612,7 @@
         }
       },
       {
-        "line": 455,
+        "line": 448,
         "arguments": [
           "'--clash_scale'"
         ],
@@ -3622,7 +3622,7 @@
         }
       },
       {
-        "line": 456,
+        "line": 449,
         "arguments": [
           "'--max_anchor_clash_atoms'"
         ],
@@ -3632,7 +3632,7 @@
         }
       },
       {
-        "line": 457,
+        "line": 450,
         "arguments": [
           "'--n_conformers'"
         ],
@@ -3642,7 +3642,7 @@
         }
       },
       {
-        "line": 458,
+        "line": 451,
         "arguments": [
           "'--max_ref'"
         ],
@@ -3653,7 +3653,7 @@
         }
       },
       {
-        "line": 460,
+        "line": 453,
         "arguments": [
           "'--seed'"
         ],
@@ -3665,7 +3665,7 @@
     ],
     "building_blocks/self_anchor_fidelity.py": [
       {
-        "line": 139,
+        "line": 112,
         "arguments": [
           "'--run_dir'"
         ],
@@ -3674,7 +3674,7 @@
         }
       },
       {
-        "line": 140,
+        "line": 113,
         "arguments": [
           "'--spec'"
         ],
@@ -3683,7 +3683,7 @@
         }
       },
       {
-        "line": 141,
+        "line": 114,
         "arguments": [
           "'--out_csv'"
         ],
@@ -3692,7 +3692,7 @@
         }
       },
       {
-        "line": 142,
+        "line": 115,
         "arguments": [
           "'--tol'"
         ],
@@ -3704,7 +3704,7 @@
     ],
     "evaluation/score_druglikeness.py": [
       {
-        "line": 236,
+        "line": 223,
         "arguments": [
           "'--benchmark_dir'"
         ],
@@ -3713,7 +3713,7 @@
         }
       },
       {
-        "line": 237,
+        "line": 224,
         "arguments": [
           "'--output_dir'"
         ],
@@ -3722,7 +3722,7 @@
         }
       },
       {
-        "line": 238,
+        "line": 225,
         "arguments": [
           "'--pattern'"
         ],
@@ -3731,7 +3731,7 @@
         }
       },
       {
-        "line": 239,
+        "line": 226,
         "arguments": [
           "'--sascorer_dir'"
         ],
@@ -3740,7 +3740,7 @@
         }
       },
       {
-        "line": 240,
+        "line": 227,
         "arguments": [
           "'--quiet'"
         ],

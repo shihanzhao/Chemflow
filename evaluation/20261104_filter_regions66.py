@@ -1,4 +1,4 @@
-"""CPU-only read-only region audit of frozen successful single/double exports."""
+"""Fixed-core and free-region analysis."""
 import argparse,ast,csv,hashlib,importlib,importlib.util,io,itertools,json,os
 from pathlib import Path
 from typing import List

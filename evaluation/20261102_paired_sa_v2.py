@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Score frozen single/double-block Vina exports on CPU, using sa_norm only."""
+"""Paired SA evaluation."""
 import argparse
 from collections import Counter
 import csv
@@ -59,8 +59,8 @@ def discover(root,version,explicit):
 
 
 def count_value(value):
-    # Double-block exporter retains CSV counts as strings; single-block uses ints.
-    # Reject fractional, negative and boolean values rather than truncating them.
+
+
     require(type(value) is int or (isinstance(value,str) and value.isascii() and value.isdigit()),
             'Invalid nonnegative integer count: '+repr(value))
     result=int(value);require(result>=0,'Negative count: '+repr(value))
@@ -100,8 +100,8 @@ def validate(root,scope,expected=None):
 
 
 def engine(script,sascorer_dir):
-    # Reuse the user's installed loader; do not call its multi-metric function,
-    # which also calculates unrelated properties and silently swallows errors.
+
+
     spec=importlib.util.spec_from_file_location('installed_druglikeness',script)
     mod=importlib.util.module_from_spec(spec);spec.loader.exec_module(mod)
     scorer=mod.import_sascorer(sascorer_dir)

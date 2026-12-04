@@ -1,11 +1,5 @@
 #!/usr/bin/env python
-"""Recover frozen Vina results offline; never run Vina or OpenBabel.
-
-Vina 1.2.7 vina.cpp prints the console affinity with 4 significant digits,
-but vina_remarks writes 3 decimal places. Compare their rounding intervals,
-not a fixed absolute tolerance. Keep console affinity as in the main table.
-Original inputs/results are read-only; output must be a new directory.
-"""
+"""Vina score precision verification."""
 from __future__ import annotations
 
 import argparse
@@ -18,7 +12,7 @@ import sys
 
 VERSION = "recover-vina-dock-20261002-v1"
 ORIGINAL_NAME = "20260930_multianchor_vina_dock.py"
-ORIGINAL_MD5 = "06c06690c0ea8aec24f85859d83c2070"
+ORIGINAL_MD5 = "1b9144b84406640ddfa1db50e483dac7"
 NUMBER = r"[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][-+]?\d+)?"
 SOURCE = "https://github.com/ccsb-scripps/AutoDock-Vina/blob/v1.2.7/src/lib/vina.cpp"
 
@@ -40,7 +34,7 @@ def load_original(path):
 
 
 def console_interval(value):
-    """Bounds for defaultfloat precision=4, including decade boundaries."""
+
     if value == 0:
         return Decimal(0), Decimal(0)
     absolute = abs(value)
@@ -104,7 +98,7 @@ def audit_task(old, job, root, out, protocol, cached):
     if cached["status"] == "ok":
         require(cached.get("artifacts") and all(artifacts.get(str(Path(p).resolve())) == digest
                 for p, digest in cached["artifacts"].items()), f"Successful artifacts changed: {job['id']}")
-    # Only this old failure is known to have reached parsing after Vina exit=0.
+
     if cached["status"] == "failed" and cached["error"] != "inconsistent_dock_score":
         return dict(cached), {"id": job["id"], "action": "retained_other_failure",
                               "old_error": cached["error"]}, artifacts
@@ -178,7 +172,7 @@ def recover(args):
     require(old_failed == run["n_failed"], "Cached failure count differs from run manifest")
     old.validate_dataset(root)
     require(all(old.md5(p) == digest for p, digest in frozen.items()), "Artifacts changed during analysis")
-    # mkdir is exclusive: a second analyst cannot overwrite this report.
+
     dest.mkdir()
     failed = sum(r["status"] == "failed" for r in rows)
     recovered = sum(d["action"] == "recovered_rounding" for d in diagnostics)

@@ -1,40 +1,16 @@
 #!/usr/bin/env python3
-"""化学先验消融配对对照：withChem vs noChem，逐口袋配对，出均值±std + 配对 t + 符号检验。
 
-用法: python agg_chemprior_ablation.py <withChem.csv> <noChem.csv> [out.md]
-     给了 out.md 时，同时写 <out 同名>_pairs.csv（逐口袋配对明细，画图用）。
-
-主指标 = mean_tanimoto（化学先验的专一效应）；附 tanimoto_hit_rate 与类药性
-（QED/SA/Lipinski/validity，预期持平 = 先验不碰类药性，是干净对照）。
-配对：同 pocket_id 且**两臂都真出了分子**才比，Δ = withChem − noChem。
-
-🔴 2026-09-11 修的三处口径错（真出过事，别改回去）
---------------------------------------------------
-1. **mean_SA 的方向反了**：它是 raw sascorer(1–10, **越低越好**)，旧版写 bigger=True，
-   于是"n更优"那一列数的是 withChem **更差**的口袋数，结论正好反过来。
-   （§1.29 记过"已改 bigger=False"，但这份拷贝里没有 —— 修复丢失过一次，所以写在这里。）
-   列名也从 'SA(0-1)' 改成 'SA(raw,↓)'：值是 3.7 量级，根本不是 0–1 归一化那个。
-2. **表头的 n 是 pocket_id 交集(93)，而各行实际 n 是 49**：空口袋的 pocket_id 在两个 CSV
-   里都有，但指标是空值，被逐指标过滤掉了。表头因此比真实样本量大一倍，直接抄进图注就是错数。
-   现在表头报"两臂都有产出的口袋数"，每行再各自报自己的 n。
-3. **validity 混进了空口袋**：空口袋的 validity 是数值 0，不会被"空值过滤"挡掉，
-   于是 validity 在 93 个口袋上算、其它指标在 49 个上算，两者不是同一个样本集。
-   现在所有指标统一用同一个 PAIRED 集合（两臂 num_valid>0）。
-
-另：配对 t 假设 Δ 近似正态，而逐口袋 Δ 是重尾的。所以同时报**符号检验**（精确二项，
-只看 Δ 的正负、不看大小），它对重尾稳健。两个结论不一致时以符号检验为准，并在正文写明。
-"""
 import csv
 import math
 import os
 import sys
 from math import comb
 
-METRICS = [  # (列名, 越大越好?, 显示名)
+METRICS = [
     ('mean_tanimoto',     True,  'Tanimoto'),
     ('tanimoto_hit_rate', True,  'Tanimoto命中率'),
     ('mean_QED',          True,  'QED'),
-    ('mean_SA',           False, 'SA(raw,↓)'),        # raw sascorer，越低越好
+    ('mean_SA',           False, 'SA(raw,↓)'),
     ('lipinski_rate',     True,  'Lipinski通过率'),
     ('validity',          True,  'validity'),
     ('mean_dock_score',   False, 'Vina(越负越好)'),
@@ -60,7 +36,7 @@ def fnum(r, k):
 
 
 def produced(r):
-    """这个口袋这一臂到底有没有出分子。空口袋的 validity 仍是 0，不能靠空值判断。"""
+
     nv = fnum(r, 'num_valid')
     if nv is not None:
         return nv > 0
@@ -77,7 +53,7 @@ def stats(xs):
 
 
 def sign_test_p(n_better, n_ties_excluded):
-    """精确二项符号检验（双侧）。n_ties_excluded = 参与比较的口袋数（已去掉 Δ==0）。"""
+
     n, k = n_ties_excluded, n_better
     if n == 0:
         return float('nan')
@@ -125,7 +101,7 @@ def main(a, b, out=None):
                                'withChem': x, 'noChem': y, 'delta': x - y,
                                'bigger_is_better': int(bigger)})
 
-    # 结论行（针对 Tanimoto）
+
     use = [p for p in paired
            if fnum(A[p], 'mean_tanimoto') is not None and fnum(B[p], 'mean_tanimoto') is not None]
     if use:

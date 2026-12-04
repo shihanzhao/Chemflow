@@ -1,14 +1,6 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
-"""Build a real two-Enamine-block anchor spec from a prepared self-anchor spec.
-
-Only supported reagent handles are converted to product-side anchors: aryl
-Cl/Br/I, carboxylic acid OH, and free non-amide amine. A candidate must share
-most of the source-fragment graph after handle conversion, with a real atom or
-substituent change and the reaction site mapped to the original linker
-interface. The second atom budget follows the actual replacement size. This tests actual replacement;
-it does not claim a complete synthetic route for the generated linker.
-"""
+"""Inventory building-block retrieval and placement."""
 from __future__ import annotations
 
 import argparse
@@ -67,7 +59,7 @@ def is_free_amine(atom):
 
 
 def reagent_cores(raw):
-    """Yield explicit reagent-to-product transformations, never arbitrary trimming."""
+
     mol = Chem.RemoveHs(Chem.Mol(largest_fragment(raw)))
     Chem.SanitizeMol(mol)
     seen = set()
@@ -101,9 +93,8 @@ def fragment_from_source(source, atom_ids):
         if i not in keep:
             rw.RemoveAtom(i)
     frag = rw.GetMol()
-    # A BRICS component can inherit aromatic flags from the parent while its
-    # isolated subgraph cannot be kekulized. Keep its original aromatic bonds
-    # and sanitize every other property; do not invent a different bond graph.
+
+
     Chem.SanitizeMol(frag, sanitizeOps=(Chem.SanitizeFlags.SANITIZE_ALL ^
                                       Chem.SanitizeFlags.SANITIZE_KEKULIZE))
     V.require(frag.GetNumConformers() == 1 and frag.GetNumAtoms() == len(keep),
@@ -203,7 +194,7 @@ def scan_library(path, queries, top_k, min_similarity, max_ref, max_size_delta=2
 
 
 def candidate_mappings(q, hit):
-    """Require a shared product graph with the reagent handle at the source interface."""
+
     source, core = q["mol"], hit["core"]
     mcs = rdFMCS.FindMCS([source, core], atomCompare=rdFMCS.AtomCompare.CompareAny,
                          bondCompare=rdFMCS.BondCompare.CompareOrderExact,
@@ -229,7 +220,7 @@ def candidate_mappings(q, hit):
 
 
 def align_candidate(q, hit, n_conformers, seed, mappings=None):
-    """Map the full product graph and interface; choose lowest-RMSD 3D placement."""
+
     if mappings is None:
         mappings, status = candidate_mappings(q, hit)
         if mappings is None:
@@ -336,8 +327,8 @@ def substituted_entry(original, chosen):
         old_offset = sum(len(fr["elements"]) for fr in original["frags"][:fi])
         cap = float(original["external_bond_order_capacity"][str(old_offset + source_iface)])
         V.require(cap > 0, "Source interface has no external bond-order capacity")
-        # Every supported reagent transformation exposes one attachment bond.
-        # Do not inherit a multi-bond source interface as extra product capacity.
+
+
         product_cap = 1.0
         for i in range(mol.GetNumAtoms()):
             capacities[str(offset + i)] = product_cap if i == hit["iface"] else 0.0

@@ -1,11 +1,6 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
-"""Real two-anchor regeneration: prepare -> run -> report [-> score].
-
-Sampling uses production RB.main with the chosen druglike-gate mode. This is a
-pilot, not a new benchmark row. Budgets are source-free-atoms + explicit offsets,
-not a trained atom-count predictor. No building block replacement is done here.
-"""
+"""Multi-anchor generation evaluation."""
 from __future__ import annotations
 
 import argparse
@@ -85,7 +80,7 @@ def read_csv(path):
 
 
 def read_source_summary(directory):
-    """Read one benchmark summary or a complete, unmixed set of shard summaries."""
+
     directory = Path(directory)
     paths = sorted(directory.glob("results_summary*.csv"))
     require(paths, f"No results_summary.csv or results_summary_shard*.csv in {directory}")
@@ -131,7 +126,7 @@ def read_source_summary(directory):
 
 
 def strict_mols(directory, expected=None):
-    """Never hide unreadable output or fall back from a corrupt merged file."""
+
     directory = Path(directory)
     merged = directory / "generated_mols.sdf"
     files = [merged] if merged.is_file() else sorted(directory.glob("mol_*.sdf"))
@@ -150,7 +145,7 @@ def strict_mols(directory, expected=None):
 
 
 def source_mol_records(directory, expected):
-    """Keep the source denominator while excluding unreadable/invalid legacy SDF records."""
+
     directory = Path(directory)
     merged = directory / "generated_mols.sdf"
     files = [merged] if merged.is_file() else sorted(directory.glob("mol_*.sdf"))
@@ -188,7 +183,7 @@ def components(mol, atoms):
 
 
 def bridge_info(mol, picks):
-    """True bridge = a free connected component touches both disjoint anchors."""
+
     a, b = map(set, picks)
     require(not a & b, "Overlapping anchors")
     if any(nb.GetIdx() in b for i in a for nb in mol.GetAtomWithIdx(i).GetNeighbors()):
@@ -333,9 +328,8 @@ def prepare(args):
                 counts[f"source_{source_status}"] += 1
                 record[f"n_{source_status}_source"] += 1
                 continue
-            # Historical tier-0 runs can contain molecules rejected by today's gate.
-            # Count and exclude those molecules; one legacy mismatch must not abort
-            # the real-pocket survey or silently become an eligible source anchor.
+
+
             source_old_gate_pass = bool(RB.passes_druglike_gate(mol, GATE, 0))
             if not source_old_gate_pass:
                 record["n_old_gate_fail"] += 1
@@ -393,7 +387,7 @@ def prepare(args):
                            "fragment_sizes": "|".join(str(len(f["elements"])) for f in chosen["frags"])})
         rows.append(record)
         provenance[pid] = row
-    write_csv(work / "selection.csv", rows)  # Even zero selections leave diagnostics.
+    write_csv(work / "selection.csv", rows)
     n_old_fail = sum(r["n_old_gate_fail"] for r in rows)
     print(f"Selected {len(pockets)} / {len(summary)} source pockets; "
           f"{n_old_fail} source molecules fail the old gate "
@@ -428,7 +422,7 @@ def load_validated_spec(work, allow_previous_analysis=False):
                 "Missing or invalid gate plan")
     elif allow_previous_analysis and spec.get("validation_version") in (PREVIOUS_ANALYSIS_VERSION,
                                                                          V3_ANALYSIS_VERSION):
-        # Read-only analysis of frozen earlier samplers; never enter run/_sample.
+
         old = dict(spec["scripts"])
         expected = (PREVIOUS_SCRIPT_MD5 if spec["validation_version"] == PREVIOUS_ANALYSIS_VERSION
                     else V3_SCRIPT_MD5)
@@ -525,12 +519,12 @@ def sample_arm(args):
         return actual
 
     def guarded_main():
-        original_sample = RB.sample_for_pocket  # AS.install has already run.
+        original_sample = RB.sample_for_pocket
         def sample(*a, **kw):
             try:
                 return original_sample(*a, **kw)
             except torch.cuda.OutOfMemoryError:
-                raise  # Keep the production batch=1 retry.
+                raise
             except Exception as exc:
                 raise SystemExit(f"Fatal sampler error (not a molecular failure): {exc}") from exc
         RB.sample_for_pocket = sample
@@ -736,7 +730,7 @@ def report(args):
 
 
 def score(args):
-    """Paired current-pose Vina score; no MMFF, no docking, no silent failed scores."""
+
     from optdiffusion import run_benchmark as RB
     work = Path(args.work_dir).resolve()
     spec = load_validated_spec(work, allow_previous_analysis=True)

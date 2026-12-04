@@ -1,21 +1,3 @@
-"""Production training: atom-space Flow Matching v2 on CrossDocked2020.
-
-Usage (3-GPU DDP, GPU 5/6/7):
-    cd /nvme/zhaosh/code/CovaGen-main/CovaGen_uncond_cond/training
-    CUDA_VISIBLE_DEVICES=5,6,7 torchrun --nproc_per_node=3 \\
-        --master_port=29500 \\
-        -m optdiffusion.pl_train_flow_v2 \\
-        --data_dir   /nvme/zhaosh/data/ \\
-        --save_path  /nvme/zhaosh/data/lmdb_v2/ \\
-        --output_dir /nvme/zhaosh/runs/flow_v2_full1/ \\
-        --batch_size 24 --total_steps 300000
-
-Per spec §7.3:
-  - DDP across N GPUs, AdamW + warmup + cosine, EMA decay 0.999,
-    AMP fp16 (autocast + GradScaler), grad clip, NaN/Inf skip,
-    periodic ckpt (master only).
-"""
-
 import argparse
 import copy
 import math
@@ -57,7 +39,7 @@ def is_master() -> bool:
 
 def build_model(args) -> VelocityFieldV2:
     n_atom_types = 10
-    # absorbing-state DFM needs an extra MASK token in the input vocabulary
+
     n_atom_types_in = n_atom_types + 1 if args.atype_mode == "absorbing" else n_atom_types
     model = VelocityFieldV2(
         d=args.d_model, n_layers=args.n_layers, n_heads=args.n_heads,
@@ -82,9 +64,7 @@ def build_model(args) -> VelocityFieldV2:
 
 
 def _expand_atype_proj_if_needed(state: dict, target_in: int) -> dict:
-    """If checkpoint has atype_proj.weight of shape (d, K), and we want (d, K+m),
-    pad with zeros for the new (MASK) columns. Modifies state in place + returns it.
-    """
+
     key = "atom_emb.atype_proj.weight"
     if key not in state:
         return state
@@ -95,7 +75,7 @@ def _expand_atype_proj_if_needed(state: dict, target_in: int) -> dict:
         print(f"[resume] WARN: ckpt atype_proj has {w.shape[1]} cols but target is {target_in}; truncating")
         state[key] = w[:, :target_in].contiguous()
         return state
-    # expand: zero-pad new columns
+
     pad = torch.zeros(w.shape[0], target_in - w.shape[1], dtype=w.dtype, device=w.device)
     state[key] = torch.cat([w, pad], dim=1).contiguous()
     print(f"[resume] expanded {key}: {w.shape[1]} → {target_in} (zero-init MASK column)")
@@ -122,7 +102,7 @@ def move_to_device(d: dict, device) -> dict:
 
 @torch.no_grad()
 def evaluate_val(ema_model, fm, val_loader, device, use_amp, max_batches=50):
-    """在 val 集上跑前向，返回各 loss 的均值。仅 master 调用。"""
+
     ema_model.eval()
     sums = {"L_xyz": 0., "L_atype": 0., "L_bond": 0., "L_pharm": 0., "loss": 0.}
     n = 0
@@ -216,7 +196,7 @@ def main():
         def log(msg): pass
 
     ds_full = CrossDockedAtomSpace(raw_path=args.data_dir, save_path=args.save_path, pocket_cutoff_A=args.pocket_cutoff_A)
-    # §1.36 SPINDR 并集：可选把 SPINDR LMDB 拼到 CrossDocked 后（ConcatDataset）
+
     base_ds = ds_full
     _spindr_train_off, _spindr_val_off = [], []
     if getattr(args, "spindr_lmdb", None):
@@ -239,7 +219,7 @@ def main():
             log(f"[train] 全量 {len(ds_full)} → train {len(ds)} "
                 f"(排除 {len(split_info['test_indices'])} test + "
                 f"{len(split_info['val_indices'])} val)")
-        # val 数据集（仅 master 评估，不需要 DDP sampler）
+
         val_indices = list(split_info.get("val_indices", [])) + _spindr_val_off
         if val_indices and is_master():
             ds_val = Subset(base_ds, val_indices)
@@ -267,18 +247,18 @@ def main():
     start_step = 0
     if args.resume:
         ckpt = torch.load(args.resume, map_location=device)
-        # absorbing-state DFM may need atype_proj 10 → 11 expansion
+
         target_in = model.atom_emb.n_atom_types_in
         for st_key in ("model", "ema"):
             if st_key in ckpt:
                 if args.reinit_atype_proj:
-                    # drop atype_proj keys so they reinit from `build_model`
+
                     for k in list(ckpt[st_key].keys()):
                         if k.startswith("atom_emb.atype_proj"):
                             ckpt[st_key].pop(k)
                 else:
                     _expand_atype_proj_if_needed(ckpt[st_key], target_in)
-        # also drop head_atype if mode change requires (currently same 10-class output)
+
         msg = model.load_state_dict(ckpt["model"], strict=False)
         if is_master() and (msg.missing_keys or msg.unexpected_keys):
             log(f"[resume] state_dict notes: missing={msg.missing_keys[:3]}... "
@@ -418,7 +398,7 @@ def main():
             torch.save(ck, latest_path)
             log(f"[train] saved {ckpt_path}")
 
-        # ── val 评估（仅 master，用 EMA 模型，和 save 同频或自定义频率）──
+
         if (is_master() and val_loader is not None
                 and (step + 1) % args.val_interval == 0 and step > 0):
             val_t0 = time.time()
@@ -432,7 +412,7 @@ def main():
                     f"L_bond={val_metrics['L_bond']:.4f}  "
                     f"L_pharm={val_metrics['L_pharm']:.4f}  "
                     f"({val_dt:.1f}s)")
-            model.train()  # 恢复训练模式
+            model.train()
 
         step += 1
 

@@ -17,21 +17,24 @@
     {
       "supplied_file": "evaluate_molecules.py",
       "path": "evaluation/evaluate_molecules.py",
-      "sha256": "be52d28c61502f381acd8964561b4da0f2766de57c30c2b21eedee7f5e4521c9",
-      "bytes": 37645,
-      "action": "copied"
+      "sha256": "fd61c92dc43b41329bb06945db76923566ef31ba02ac39ed2faaedaa880954dc",
+      "bytes": 28873,
+      "action": "comments_cleaned",
+      "original_sha256": "be52d28c61502f381acd8964561b4da0f2766de57c30c2b21eedee7f5e4521c9"
     },
     {
       "supplied_file": "score_druglikeness.py",
       "path": "evaluation/score_druglikeness.py",
-      "sha256": "e69dcc03ccc170561a98903e146eebf01c7cf7d32c2fff912065e3d35287719c",
-      "bytes": 10658,
-      "action": "verified_existing"
+      "sha256": "ced6ee30a1b8846e6098758825f87d1dc1daee60c99e1b0d6281439c44d59e9b",
+      "bytes": 9859,
+      "action": "comments_cleaned",
+      "original_sha256": "e69dcc03ccc170561a98903e146eebf01c7cf7d32c2fff912065e3d35287719c"
     }
   ],
   "energy_se_dependency": {
     "path": "evaluation/strain_energy_eval.py",
-    "sha256": "aff8ceca42145d486dbf978f1a53e39db290285cb2099642796c6a528c827298",
-    "matches_downloaded_server_code": true
+    "sha256": "0dd6542bd0a91baea246a5f33877119f6af2802ff128d7636727735823aad28f",
+    "matches_downloaded_server_code": false,
+    "original_sha256": "aff8ceca42145d486dbf978f1a53e39db290285cb2099642796c6a528c827298"
   }
 }

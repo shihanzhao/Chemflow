@@ -1,6 +1,3 @@
-# Dependency draft, not an export of the server training environment.
-# Server code uses Python >=3.10 APIs. Confirm CUDA/PyTorch compatibility locally.
-# RAscore requires its separate exact requirements file; do not mix environments.
 name: chemflow
 channels:
   - conda-forge

@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Independent single eligible BRICS block replacement; CPU prepare / GPU run."""
+"""Single-block replacement and regeneration."""
 import argparse
 from collections import Counter
 from contextlib import closing
@@ -31,7 +31,7 @@ def selection(C,mol,criteria):
     ids=sorted(eligible[0]);chosen=set(ids)
     boundary=[(i,b.GetOtherAtomIdx(i)) for i in ids for b in mol.GetAtomWithIdx(i).GetBonds()
               if b.GetOtherAtomIdx(i) not in chosen]
-    # Single port protocol: do not silently collapse several source attachments.
+
     if len(boundary)!=1:return dict(ids=ids,parts=parts,boundary=boundary),'single_eligible_multiple_boundary_bonds'
     return dict(ids=ids,parts=parts,boundary=boundary),'selected'
 
@@ -61,8 +61,8 @@ def single_context(C):
         external=[(i,b.GetOtherAtomIdx(i),b.GetBondTypeAsDouble()) for i in range(k)
                   for b in mol.GetAtomWithIdx(i).GetBonds() if b.GetOtherAtomIdx(i)>=k]
         F.require(len(external)==1 and external[0][0]==ports[0] and external[0][2]==1.,'Single anchor attachment changed')
-        # Compatibility field consumed by the frozen process_unit; here it means
-        # one anchored core connected to the entire free region, not two-end bridging.
+
+
         return dict(bridge_success=True,single_anchor_connected=True)
     return SimpleNamespace(**{**vars(C),'G':SimpleNamespace(validate_entry=validate,reconstruct=reconstruct,GraphReject=original.GraphReject),
         'V':SimpleNamespace(**{**vars(C.V),'judge_bridge':judge})})
@@ -129,7 +129,7 @@ def prepare(args):
                         for hit in hits:
                             e=C.R.substituted_entry(entry,[hit]);total=e['k']+e['n_free']
                             if not 6<=total<=60:rejected['budget_out_of_range']+=1;continue
-                            # Reject known unsupported graph mappings; never turn resource failures into chemistry failures.
+
                             try:single.G.validate_entry(e)
                             except RuntimeError as exc:
                                 if str(exc) not in ('Missing or truncated atom-order graph mapping',

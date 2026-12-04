@@ -1,12 +1,3 @@
-"""PDB pocket parser (v2 atom-space pipeline).
-
-Stripped from the legacy combined file:
-  - removed SMILES-VAE bridge (smiles_to_embed, TransVAE/RNNAttn imports)
-  - removed PaiNN-VAE 3D-encode shim (mol3d_to_embed)
-
-Kept: PDBProtein, the only thing v2 needs.
-"""
-
 import os, sys
 import numpy as np
 from rdkit import Chem
@@ -37,9 +28,9 @@ class PDBProtein(object):
         self.atom_dic = ['C', 'N', 'H', 'S', 'O','unk']
         self.ptable = Chem.GetPeriodicTable()
 
-        # Molecule properties
+
         self.title = None
-        # Atom properties
+
         self.atoms = []
         self.element = []
         self.atomic_weight = []
@@ -47,7 +38,7 @@ class PDBProtein(object):
         self.atom_name = []
         self.is_backbone = []
         self.atom_to_aa_type = []
-        # Residue properties
+
         self.residues = []
         self.amino_acid = []
         self.center_of_mass = []
@@ -87,10 +78,10 @@ class PDBProtein(object):
                     'value': line[10:].strip()
                 }
             elif line[0:6].strip() == 'ENDMDL':
-                break  # Some PDBs have more than 1 model.
+                break
 
     def _parse(self):
-        # Process atoms
+
 
         for atom in self._enum_formatted_atom_lines():
             if atom['type'] == 'HEADER':
@@ -98,8 +89,7 @@ class PDBProtein(object):
                 continue
             self.atoms.append(atom)
 
-            # atomic_number = self.ptable.GetAtomicNumber(atom['element_symb'])
-            # self.element.append(atomic_number)
+
             try:
 
                 self.element.append(self.atom_dic.index(atom['element_symb']))

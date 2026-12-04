@@ -5,9 +5,7 @@ from .rbf import GaussianRBF
 
 
 class PocketAttnBlock(nn.Module):
-    """Self-attn with per-head additive distance bias + FFN. Distance is
-    SE(3)-invariant, so the entire block is invariant on scalar features.
-    """
+
 
     def __init__(self, d: int = 256, n_heads: int = 8, ffn_mult: int = 4, dropout: float = 0.0):
         super().__init__()
@@ -41,10 +39,7 @@ class PocketAttnBlock(nn.Module):
 
 
 class PocketEncoder(nn.Module):
-    """Spec §3.2: 6-layer transformer with distance RBF bias.
 
-    Input vec layout: element(5) + residue(20) + backbone(1) + pharm(7) = 33.
-    """
 
     def __init__(
         self,

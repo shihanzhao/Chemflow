@@ -1,23 +1,3 @@
-"""把 benchmark 生成 SDF 做约束式 MMFF 弛豫并写出, 供 .156 重跑 Vina/能量 (post-relax 口径)。
-
-约束 = 重原子位置 restraint(maxDispl=--max_displ), 修局部应变但保 pose。
-弛豫后**按原始布局每分子写一个 mol_NNN.sdf**(evaluate_molecules.py 的 Vina 步 glob 'mol_*.sdf'!)
-+ 一个合并 generated_mols.sdf。弛豫失败的分子原样保留(不丢)。
-
-两种输入都支持(2026-09-11 修)：
-  --sdf_glob ".../<pocket>/generated_mols.sdf"   每口袋一个合并文件(原设计)
-  --sdf_glob ".../<pocket>/mol_*.sdf"            每口袋一堆逐分子文件
-
-🔴 2026-09-11 修的静默数据丢失(真出过事, 别改回去)
-------------------------------------------------
-旧版按**输入文件**循环, 每个文件都 `SDWriter(od/'generated_mols.sdf')` 重开(=截断)一次,
-且 `k` 每个文件都从 0 重新计数。喂逐分子 glob 时, 一个口袋的 100 个输入文件
-全部写进同一个 mol_000.sdf 并把 merged 截断 100 次 → **每个口袋只活下来最后 1 个分子**,
-4289 分子的目录实际只剩 70 个。而日志里那句"成功弛豫 4289"数的是**处理过**多少,
-不是**写出来**多少, 所以全程不报错, 下游拿它算出来的 SE(13.0/76.5)全是废数。
-现在: 按 pocket 分组, 每个口袋只开一次 merged writer, k 跨该口袋的所有输入文件累加,
-并在结尾硬断言 写出数 == 读入数, 对不上直接非零退出。
-"""
 import argparse
 import glob
 import os
@@ -31,7 +11,7 @@ RDLogger.DisableLog("rdApp.*")
 
 
 def constrained_relax(mol, max_displ):
-    """重原子约束 MMFF 极小化; 返回 (弛豫后 mol, ΔE)。失败返回 (原 mol, None)。"""
+
     try:
         molH = Chem.AddHs(mol, addCoords=True)
         props = AllChem.MMFFGetMoleculeProperties(molH)
@@ -82,7 +62,7 @@ def main():
         if os.path.abspath(os.path.dirname(os.path.dirname(f))) == out_root:
             sys.exit("[fatal] --out_root 就是输入所在目录, 会覆盖源数据。换一个输出目录。")
 
-    # 按 pocket 分组：一个口袋的所有输入文件必须写进同一份 merged / 同一串 mol_NNN
+
     by_pocket = defaultdict(list)
     for f in files:
         by_pocket[os.path.basename(os.path.dirname(f))].append(f)
@@ -109,7 +89,7 @@ def main():
                     des.append(de); n_relaxed += 1
                 if b is not None: s0.append(b)
                 if a is not None: s1.append(a)
-                # 每分子单独写 mol_NNN.sdf (Vina 步 glob 'mol_*.sdf' 要这个!)
+
                 w = Chem.SDWriter(os.path.join(od, f"mol_{k:03d}.sdf"))
                 w.write(rel); w.close()
                 merged.write(rel)
@@ -128,7 +108,7 @@ def main():
     print(f"  输出: {out_root}/<pocket>/mol_NNN.sdf + generated_mols.sdf")
     print(f"  scp 到 .156, 用 evaluate_molecules.py --model_dir 指这个 out_root 重跑")
 
-    # 🔴 硬断言：读入与写出必须相等。旧版就是在这里静默丢了 98% 的分子。
+
     if n_written != n_read:
         sys.exit(f"[fatal] 读入 {n_read} 个分子但只写出 {n_written} 个 — 不要拿这个目录去算任何指标。")
     print(f"[ok] 读入 == 写出 == {n_read}")

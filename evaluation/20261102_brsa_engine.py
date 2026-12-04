@@ -1,9 +1,3 @@
-"""Frozen upstream BR-SAScore 0.1.1 scoring, without optional SVG imports.
-
-The upstream constructor and calculateScore AST are executed unchanged.
-Only unused visualization imports/method are omitted. Original source and license
-are distributed byte-for-byte with the published default USPTO/eMolecules weights.
-"""
 import ast
 import gzip
 import hashlib

@@ -1,4 +1,4 @@
-"""Retrospective feature-only filtering audit; scores are outcomes, never rules."""
+"""Paired structural-feature analysis."""
 import argparse,csv,hashlib,json,operator
 from pathlib import Path
 import numpy as np
@@ -124,7 +124,7 @@ def analyze(a):
         keep,known=mask_for(df,rule);flags[rule['id']]=np.where(~known,'unknown',np.where(keep,'pass','reject'))
         for scope,g in df.groupby('scope'):
             h=g.loc[keep.loc[g.index]];original_counts=g.groupby('pocket').size();selected_counts=h.groupby('pocket').size()
-            # Cohorts retain zero-output pockets via the frozen full score reports.
+
             allp=read(base/FOLDERS['sa_norm']/(scope+'_pockets.csv')).pocket.tolist()
             require(len(allp)==len(set(allp))==93,'Expected all 93 pockets')
             row=dict(scope=scope,rule=rule['id'],label=rule['label'],n_all=len(g),n_evaluable=int(known.loc[g.index].sum()),n_unknown=int((~known.loc[g.index]).sum()),n_kept=len(h),retained_fraction=len(h)/len(g),

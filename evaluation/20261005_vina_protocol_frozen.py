@@ -1,13 +1,6 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
-"""Export frozen multi-anchor results on .66; paired Vina docking on .156.
-
-Vina protocol follows evaluate_molecules.py supplied 2026-09-30: raw pocket
-PDB -> obabel -xr; raw ligand SDF -> obabel -h; pocket atom centroid; 20 A box,
-exhaustiveness 8, num_modes 1, CPU 10. Both source and products are redocked.
-No Torch, ligand relaxation, druglike filtering, or Schrodinger dependency.
-Input checksums, per-molecule IDs and failures remain in all denominators.
-"""
+"""Paired Vina docking."""
 from __future__ import annotations
 
 import argparse
@@ -74,7 +67,7 @@ def truth(value):
 
 
 def sdf_records(path):
-    """Split at delimiters without stripping the first (possibly empty) title."""
+
     data = Path(path).read_text(encoding="utf-8")
     records, start = [], 0
     for match in re.finditer(r"(?m)^\$\$\$\$[ \t]*$", data):
@@ -116,7 +109,7 @@ def export(args):
             set(keyed) == {(p, i) for p, n in counts.items() for i in range(n)}, "Molecule IDs mismatch")
     require(all(r["budget"] == "budget_p0" and truth(r["bridge_success"]) for r in details),
             "Saved output is not a validated graph bridge")
-    # Collect and validate every input before creating an export directory.
+
     copies, texts, jobs, pocket_rows = [], [], [], []
     for pid, entry in pockets.items():
         require(re.fullmatch(r"[A-Za-z0-9_-]+", pid), f"Unsafe pocket ID: {pid}")
@@ -171,7 +164,7 @@ def export(args):
                 "n_tasks": len(jobs), "pockets": pocket_rows, "jobs": jobs, "files": files,
                 "gate_plan": spec["gate_plan"], "status": "complete"}
     write_json(dest / "dataset_manifest.json", manifest)
-    # Recheck against the frozen spec after copying, including possible races.
+
     for pid, entry in pockets.items():
         require(md5(dest / f"sources/{pid}/mol_000.sdf") == entry["source_md5"] and
                 md5(dest / f"pockets/{pid}_pocket.pdb") == entry["pdb_md5"], f"Input changed during export: {pid}")
@@ -181,7 +174,7 @@ def export(args):
     with tarfile.open(archive, "w:gz") as tar:
         tar.add(dest, arcname=dest.name)
         tar.add(SELF, arcname=f"scripts/{SELF.name}")
-    # export_summary is a convenience view, not an untracked docking input.
+
     print(f"Exported {len(pockets)} sources + {args.expect_generated} products = {len(jobs)} dock tasks", flush=True)
     print(f"Archive: {archive}\nMD5: {md5(archive)}", flush=True)
 
@@ -231,7 +224,7 @@ class DockFailure(Exception):
 
 
 def execute(command, directory, timeout):
-    """Record each tool command; kill the process group on timeout/interruption."""
+
     directory = Path(directory)
     ordinal = len(list(directory.glob("command_*.json")))
     write_json(directory / f"command_{ordinal:02d}.json", {"argv": command, "timeout": timeout})
@@ -424,7 +417,7 @@ def dock(args):
     require(1 <= args.cpu <= 10 and args.exhaustiveness > 0 and 0 <= args.seed <= 2147483647 and
             all(math.isfinite(x) and x > 0 for x in
                 (args.box_size, args.dock_timeout, args.conversion_timeout)), "Invalid docking parameters (CPU must be 1..10)")
-    from rdkit import rdBase  # Check actual CPU reader dependency before any expensive work.
+    from rdkit import rdBase
     protocol = {"mode": "vina_dock", "vina_exe": executable(args.vina_exe),
                 "obabel_exe": executable(args.obabel_exe), "box_size": args.box_size,
                 "exhaustiveness": args.exhaustiveness, "num_modes": 1, "cpu": args.cpu,

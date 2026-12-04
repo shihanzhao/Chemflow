@@ -1,23 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""SPINDR 防泄漏过滤：找出与 benchmark(93 口袋) 是"同一蛋白"的 SPINDR 系统，输出排除清单。
 
-判据：SPINDR 系统的任一蛋白链 与 任一 benchmark 口袋蛋白 序列同一性 >= --min_seq_id(默认0.95)
-→ 视为同一蛋白 → 排除（防止把测试集蛋白混进训练）。同源但不同的蛋白（如 50%）保留。
-
-流程：benchmark PDB → 序列(query) ；SPINDR PDB → 序列(target)；mmseqs easy-search；
-解析命中 → 写 exclude_systems.txt（SPINDR sysid 清单）+ matches.tsv（审计：谁撞谁、同一性）。
-
-用法:
-  python -m optdiffusion.spindr_leak_filter \
-      --benchmark_pockets /nvme/zhaosh/benchmark/pockets \
-      --spindr_root /nvme/zhaosh/data/spindr \
-      --spindr_splits train val \
-      --min_seq_id 0.95 --min_aln_len 20 \
-      --out_dir /nvme/zhaosh/data/spindr/leak_filter
-
-前提：mmseqs 在 PATH（当前 conda env 已装）。SPINDR train/val tar 已解压成 <spindr_root>/{train,val}/*.pdb。
-"""
 import argparse, glob, os, subprocess, sys
 from collections import defaultdict
 
@@ -30,8 +13,8 @@ THREE2ONE = {
 
 
 def pdb_to_chain_seqs(pdb_path, min_len=10):
-    """手工解析 PDB：每条链按残基号排序的 CA 序列（1-letter）。返回 {chain: seq}。"""
-    chains = defaultdict(dict)   # chain -> {resseq(int): resname}
+
+    chains = defaultdict(dict)
     try:
         for line in open(pdb_path):
             if line.startswith("ATOM") and line[12:16].strip() == "CA":
@@ -53,7 +36,7 @@ def pdb_to_chain_seqs(pdb_path, min_len=10):
 
 
 def write_fasta(pdb_glob_dirs, fasta_path, tag, sysid_from_name):
-    """把一批 PDB 的链序列写成 fasta；header = '<sysid>::<chain>'。返回 sysid 集合。"""
+
     n_seq = 0
     sysids = set()
     with open(fasta_path, "w") as fo:
@@ -89,10 +72,10 @@ def main():
     bench_fa = os.path.join(out_dir, "benchmark.fasta")
     spindr_fa = os.path.join(out_dir, "spindr.fasta")
 
-    # benchmark：口袋是裁过的，序列可能不连续，用 ≥95% 同一性 + 比对长度过滤即可
+
     write_fasta([a.benchmark_pockets], bench_fa, "benchmark",
                 sysid_from_name=lambda n: os.path.splitext(n)[0])
-    # SPINDR：sysid = 文件名去 .pdb（PLINDER 系统 ID，如 3hoh__1__1.A__1.E）
+
     spindr_dirs = [os.path.join(a.spindr_root, s) for s in a.spindr_splits]
     spindr_dirs = [d for d in spindr_dirs if os.path.isdir(d)]
     if not spindr_dirs:
@@ -100,7 +83,7 @@ def main():
     spindr_sysids = write_fasta(spindr_dirs, spindr_fa, "spindr",
                                 sysid_from_name=lambda n: os.path.splitext(n)[0])
 
-    # mmseqs easy-search：query=benchmark, target=spindr
+
     m8 = os.path.join(out_dir, "hits.m8")
     cmd = [a.mmseqs, "easy-search", bench_fa, spindr_fa, m8, tmp,
            "--min-seq-id", str(a.min_seq_id), "-c", "0.5", "--cov-mode", "2",
@@ -111,8 +94,8 @@ def main():
     if r.returncode != 0 or not os.path.isfile(m8):
         sys.exit("[err] mmseqs 失败；确认 mmseqs 在 PATH（conda install -c bioconda mmseqs2）")
 
-    # 解析命中：pident 可能是 0-1 或 0-100，统一成 0-1
-    exclude = {}    # spindr_sysid -> (best_pident, benchmark_pocket, alnlen)
+
+    exclude = {}
     with open(m8) as fh:
         for line in fh:
             p = line.rstrip("\n").split("\t")

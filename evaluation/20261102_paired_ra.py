@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Score frozen single/double-block Vina exports on CPU, using rascore only."""
+"""Paired RAscore evaluation."""
 import argparse
 from collections import Counter
 import csv
@@ -58,8 +58,8 @@ def discover(root,version,explicit):
 
 
 def count_value(value):
-    # Double-block exporter retains CSV counts as strings; single-block uses ints.
-    # Reject fractional, negative and boolean values rather than truncating them.
+
+
     require(type(value) is int or (isinstance(value,str) and value.isascii() and value.isdigit()),
             'Invalid nonnegative integer count: '+repr(value))
     result=int(value);require(result>=0,'Negative count: '+repr(value))

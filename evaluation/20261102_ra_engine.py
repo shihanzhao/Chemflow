@@ -1,4 +1,3 @@
-"""Load the frozen official ChEMBL XGBoost RAscore with numerical canaries."""
 import hashlib
 import importlib.util
 import importlib.metadata
@@ -9,8 +8,8 @@ import sys
 
 
 REFERENCES=[
-    # README's 0.99259007 matches the free base, despite its salt SMILES label.
-    # Preserve salts in actual scoring; freeze both cases as distinct canaries.
+
+
     ('imatinib_freebase','CC1=C(C=C(C=C1)NC(=O)C2=CC=C(C=C2)CN3CCN(CC3)C)NC4=NC=CC(=N4)C5=CN=CC=C5',0.99259007),
     ('imatinib_mesylate','CC1=C(C=C(C=C1)NC(=O)C2=CC=C(C=C2)CN3CCN(CC3)C)NC4=NC=CC(=N4)C5=CN=CC=C5.CS(=O)(=O)O',0.9866372346878052),
     ('omeprazole','CC1=CN=C(C(=C1OC)C)CS(=O)C2=NC3=C(N2)C=C(C=C3)OC',0.9556329),

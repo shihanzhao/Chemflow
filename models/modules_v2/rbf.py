@@ -3,7 +3,7 @@ import torch.nn as nn
 
 
 class GaussianRBF(nn.Module):
-    """Expand a distance into num_rbf-dim Gaussian basis (SE(3)-invariant)."""
+
 
     def __init__(self, num_rbf: int = 16, cutoff: float = 10.0):
         super().__init__()

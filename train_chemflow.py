@@ -1,4 +1,3 @@
-"""Launch the unchanged server pl_train_flow_v2 implementation."""
 import sys
 from utils.runtime import execute
 

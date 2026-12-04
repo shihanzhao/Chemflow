@@ -1,26 +1,3 @@
-"""VelocityField v2: chemistry-informed equivariant transformer.
-
-Spec §3.3 (12 layers) + §3.4 output heads + §6.1 chem prior bias.
-
-Inputs (during Flow Matching training):
-  ligand: dict with keys
-    xyz        (B, Nl, 3)
-    atom_type  (B, Nl, K_a)  continuous one-hot (mixed by FM)
-    pharm      (B, Nl, 7)    soft labels HBA/HBD/HPB/POS/NEG/AROM/None
-    mask       (B, Nl)       bool
-  pocket: dict with keys
-    feat       (B, Np, 33)   element(5)+residue(20)+bb(1)+pharm(7)
-    xyz        (B, Np, 3)
-    pharm      (B, Np, 7)
-    mask       (B, Np)
-  t          (B,)             time in [0,1]
-
-Outputs:
-  v_xyz   (B, Nl, 3)            rotation-equivariant
-  p_atype (B, Nl, K_a)          rotation-invariant logits
-  p_bond  (B, Nl, Nl, K_b)      rotation-invariant pairwise logits (symmetric)
-"""
-
 import torch
 import torch.nn as nn
 
@@ -29,26 +6,19 @@ from .pocket_encoder import PocketEncoder
 from .rbf import GaussianRBF
 
 
-# Spec §6.1 chem prior matrix M (7x7, physical init, learnable).
-# Pharm class order: HBA, HBD, HPB, POS, NEG, AROM, None
 _M_INIT = torch.tensor([
-    [ 0.0,  1.0, -0.3,  0.5,  0.0, -0.2, 0.0],  # HBA
-    [ 1.0,  0.0, -0.3,  0.0,  0.5, -0.2, 0.0],  # HBD
-    [-0.3, -0.3,  1.0,  0.0,  0.0,  0.5, 0.0],  # HPB
-    [ 0.5,  0.0,  0.0, -1.0,  1.5,  0.0, 0.0],  # POS  (salt bridge +1.5)
-    [ 0.0,  0.5,  0.0,  1.5, -1.0,  0.0, 0.0],  # NEG
-    [-0.2, -0.2,  0.5,  0.0,  0.0,  0.8, 0.0],  # AROM (pi-stack +0.8)
-    [ 0.0,  0.0,  0.0,  0.0,  0.0,  0.0, 0.0],  # None
+    [ 0.0,  1.0, -0.3,  0.5,  0.0, -0.2, 0.0],
+    [ 1.0,  0.0, -0.3,  0.0,  0.5, -0.2, 0.0],
+    [-0.3, -0.3,  1.0,  0.0,  0.0,  0.5, 0.0],
+    [ 0.5,  0.0,  0.0, -1.0,  1.5,  0.0, 0.0],
+    [ 0.0,  0.5,  0.0,  1.5, -1.0,  0.0, 0.0],
+    [-0.2, -0.2,  0.5,  0.0,  0.0,  0.8, 0.0],
+    [ 0.0,  0.0,  0.0,  0.0,  0.0,  0.0, 0.0],
 ])
 
 
 class ChemPriorBias(nn.Module):
-    """Spec §6.1:
-      bias_ij,h = alpha_pharm[h] * p_i^T M p_j
-                + sum_d alpha_dist[h,d] * RBF_d(||x_i - x_j||)
 
-    All alphas zero-init (soft start). M shared as nn.Parameter, physical init.
-    """
 
     def __init__(self, n_heads: int = 8, n_pharm: int = 7, num_rbf: int = 16, cutoff: float = 10.0, M_init: torch.Tensor = None):
         super().__init__()
@@ -118,21 +88,13 @@ class CrossAttn(nn.Module):
 
 
 class EquivariantCoordUpdate(nn.Module):
-    """Stable EGNN-style coord update with learnable per-layer scale.
 
-    Spec §3.3 step 3 + stability fixes:
-      - phi output bounded via tanh
-      - direction = unit vector (x_i - x_j) / ||x_i - x_j||
-      - sum normalized by valid neighbor count (average)
-      - coord_scale is a learnable nn.Parameter per layer (init 1.0)
-    Equivariance preserved.
-    """
 
     def __init__(self, d: int = 256, eps: float = 1e-6, coord_scale_init: float = 3.0):
         super().__init__()
         self.eps = eps
         self.coord_scale = nn.Parameter(torch.tensor(float(coord_scale_init)))
-        self.coord_scale_max = 0.0  # 几何sweep: >0 时 forward 里 clamp(±max)
+        self.coord_scale_max = 0.0
         self.phi_ll = nn.Sequential(nn.Linear(2 * d + 1, d), nn.SiLU(), nn.Linear(d, 1))
         self.phi_lp = nn.Sequential(nn.Linear(2 * d + 1, d), nn.SiLU(), nn.Linear(d, 1))
         for m in [self.phi_ll[-1], self.phi_lp[-1]]:
@@ -143,7 +105,7 @@ class EquivariantCoordUpdate(nn.Module):
         B, Nl, d = h_l.shape
         Np = h_p.shape[1]
 
-        # ── ligand-ligand ───────────────────────────────────────────────
+
         h_i = h_l.unsqueeze(2).expand(-1, -1, Nl, -1)
         h_j = h_l.unsqueeze(1).expand(-1, Nl, -1, -1)
         diff_ll = x_l.unsqueeze(2) - x_l.unsqueeze(1)
@@ -157,7 +119,7 @@ class EquivariantCoordUpdate(nn.Module):
         n_valid_ll = valid_ll.sum(dim=2).clamp(min=1.0)
         dx_ll = (w_ll * dir_ll).sum(dim=2) / n_valid_ll
 
-        # ── ligand-pocket ───────────────────────────────────────────────
+
         h_i2 = h_l.unsqueeze(2).expand(-1, -1, Np, -1)
         h_p2 = h_p.unsqueeze(1).expand(-1, Nl, -1, -1)
         diff_lp = x_l.unsqueeze(2) - x_p.unsqueeze(1)
@@ -175,13 +137,8 @@ class EquivariantCoordUpdate(nn.Module):
         return x_l + dx, dx
 
 
-
 class PharmPredictor(nn.Module):
-    """从 atom embedding + ligand-pocket 几何关系预测每原子 7 类药效团 logits。
 
-    设计动机：原 spec 把 GT ligand pharm 作为输入 → 学到 pharm → atype 捷径 (leak)。
-    现改成 model-inferred pharm，强迫模型从结构推断化学性质。
-    """
     def __init__(self, d=256, n_heads=8, n_pharm=7, num_rbf=16, cutoff=10.0):
         super().__init__()
         self.h = n_heads
@@ -204,11 +161,11 @@ class PharmPredictor(nn.Module):
         B, Nl, d = h_l.shape
         Np = h_p.shape[1]
         H, dh = self.h, self.dh
-        # 距离 RBF bias
-        d_lp = torch.cdist(x_l, x_p)                                   # (B, Nl, Np)
-        rbf = self.rbf(d_lp)                                            # (B, Nl, Np, D)
-        dist_bias = self.dist_proj(rbf).permute(0, 3, 1, 2)             # (B, H, Nl, Np)
-        # cross-attn
+
+        d_lp = torch.cdist(x_l, x_p)
+        rbf = self.rbf(d_lp)
+        dist_bias = self.dist_proj(rbf).permute(0, 3, 1, 2)
+
         q = self.to_q(self.norm_q(h_l)).reshape(B, Nl, H, dh).permute(0, 2, 1, 3)
         kv = self.to_kv(self.norm_kv(h_p)).reshape(B, Np, 2, H, dh).permute(2, 0, 3, 1, 4)
         k, v = kv[0], kv[1]
@@ -217,11 +174,11 @@ class PharmPredictor(nn.Module):
         attn = torch.softmax(attn, dim=-1)
         y = (attn @ v).transpose(1, 2).reshape(B, Nl, d)
         h_pharm = h_l + self.out(y)
-        return self.mlp(h_pharm)            # (B, Nl, n_pharm) logits
+        return self.mlp(h_pharm)
 
 
 class VelocityFieldLayer(nn.Module):
-    """One layer of the velocity field. Spec §3.3 (4 sub-steps)."""
+
 
     def __init__(self, d: int = 256, n_heads: int = 8, n_pharm: int = 7, num_rbf: int = 16, cutoff: float = 10.0, ffn_mult: int = 4):
         super().__init__()
@@ -242,13 +199,7 @@ class VelocityFieldLayer(nn.Module):
 
 
 class VelocityFieldV2(nn.Module):
-    """Spec §3 main model: atom-space Flow Matching with chem-informed transformer.
 
-    `n_atom_types` is the OUTPUT vocabulary (real atom classes).
-    `n_atom_types_in` is the INPUT vocabulary (defaults to n_atom_types + 1 to
-    accommodate the MASK token for absorbing-state DFM). Pass
-    n_atom_types_in=n_atom_types to disable MASK and recover legacy behavior.
-    """
 
     def __init__(
         self,
@@ -264,7 +215,7 @@ class VelocityFieldV2(nn.Module):
     ):
         super().__init__()
         if n_atom_types_in is None:
-            n_atom_types_in = n_atom_types + 1  # +1 for MASK
+            n_atom_types_in = n_atom_types + 1
         self.n_atom_types = n_atom_types
         self.n_atom_types_in = n_atom_types_in
         self.n_bond_types = n_bond_types
@@ -297,9 +248,9 @@ class VelocityFieldV2(nn.Module):
         m_p = pocket["mask"]
 
         h_l = self.atom_emb(a_l, t)
-        # ── 用 model-inferred pharm 替代 GT pharm (防 pharm → atype/xyz leak) ──
+
         pharm_logits = self.pharm_predictor(h_l, x_l_init, h_p, x_p, m_l, m_p)
-        pharm_soft = torch.softmax(pharm_logits, dim=-1)   # (B, Nl, 7)
+        pharm_soft = torch.softmax(pharm_logits, dim=-1)
         x_l = x_l_init
         for layer in self.layers:
             h_l, x_l = layer(h_l, x_l, pharm_soft, m_l, h_p, x_p, p_p, m_p)

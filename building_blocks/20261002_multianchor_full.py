@@ -1,12 +1,5 @@
 #!/usr/bin/env python
-"""Full real-stock two-anchor trial: index -> prepare -> run -> report.
-
-Every source record, eligible BRICS pair/interface and qualified stock-core
-pair is enumerated. No top-K, geometry-candidate cap or best-pair selection.
-Catalog aliases of the same chemical core/handle are retained in the index.
-Every pair gets a complete first sampling pass before the pocket target can
-stop further passes. Graph reconstruction and production sampler are reused.
-"""
+"""Double-block replacement and regeneration."""
 from __future__ import annotations
 
 import argparse
@@ -201,7 +194,7 @@ def exhaustive_mappings(C, q, hit, timeout):
         mcs.numBonds < min(source.GetNumBonds(), core.GetNumBonds()) - 2):
         return None, "topology_mismatch"
     pattern = C.Chem.MolFromSmarts(mcs.smartsString)
-    maximum = 4294967295  # Native uint ceiling, no 32-match truncation.
+    maximum = 4294967295
     sm = source.GetSubstructMatches(pattern, uniquify=False, maxMatches=maximum)
     dm = core.GetSubstructMatches(pattern, uniquify=False, maxMatches=maximum)
     require(len(sm) < maximum and len(dm) < maximum, "Native substructure matches truncated")
@@ -211,7 +204,7 @@ def exhaustive_mappings(C, q, hit, timeout):
 
 
 def placed_all(C, catalog, q, pocket, criteria, maker):
-    """C++ bulk similarities; all qualifying hits receive topology/3D checks."""
+
     low, high = max(1, q["size"] - criteria["max_size_delta"]), q["size"] + criteria["max_size_delta"]
     element = q["mol"].GetAtomWithIdx(q["iface"]).GetSymbol()
     cursor = catalog.execute("SELECT * FROM cores WHERE n_atoms BETWEEN ? AND ? AND iface_element=? ORDER BY id",
@@ -233,9 +226,8 @@ def placed_all(C, catalog, q, pocket, criteria, maker):
                    "handle": row["handle"], "similarity": float(similarity), **aliases[0],
                    "catalog_core_id": row["id"], "catalog_aliases": aliases}
             if row["smiles"] == q["smiles"]:
-                # A chemically identical core in REAL stock is a legitimate
-                # purchasable match. Reuse its atom-mapped source pose rather
-                # than the pilot's deliberate different-atom-only aligner.
+
+
                 matches = q["mol"].GetSubstructMatches(hit["core"], useChirality=True,
                     uniquify=False, maxMatches=4294967295)
                 matched = next((m for m in matches if m[hit["iface"]] == q["iface"]), None)
@@ -544,8 +536,8 @@ def process_unit(C, db, job, entry, unit, provider, runtime, pocket_geometry):
         db.execute("INSERT INTO units(id,job_id,pocket,pass,batch,seed,n_requested,state) VALUES(?,?,?,?,?,?,?,?)",
                    (uid, *expected.values(), "running")); db.commit()
     if saved is None or saved["raw"] is None:
-        # A tool/CUDA interruption before returned samples is an infrastructure
-        # failure, not a classified molecular failure; the request stays running.
+
+
         samples, centroid = provider(job["pocket"], entry, unit["n_requested"], seed)
         require(len(samples) == unit["n_requested"], "Sampler returned the wrong raw count")
         raw = encode_raw(C, samples, centroid)
@@ -558,8 +550,8 @@ def process_unit(C, db, job, entry, unit, provider, runtime, pocket_geometry):
     total = entry["k"] + entry["n_free"]
     require(xyz.shape == (unit["n_requested"], total, 3) and nums.shape == xyz.shape[:2], "Raw shape/budget mismatch")
     templates = C.G.validate_entry(entry)[0]
-    # Classification and products commit together. If interrupted, reuse the
-    # stored raw batch; never generate a different batch in its place.
+
+
     with db:
         for index, (positions, atomic_numbers) in enumerate(zip(xyz, nums)):
             status, no_clash, smiles, block = "not_processed", 0, "", ""
@@ -588,7 +580,7 @@ def schedule_worker(C, jobs, results, plan, runtime, shard, provider, progress):
     for pass_index in range(1, runtime["max_passes"] + 1):
         for pid in pids:
             unique = results.execute("SELECT count(*) FROM products WHERE pocket=?", (pid,)).fetchone()[0]
-            # Target is only a stopping condition after EVERY pair's first pass.
+
             if pass_index > 1 and unique >= runtime["target_per_pocket"]:
                 continue
             for job in jobs.execute("SELECT * FROM jobs WHERE pocket=? ORDER BY id", (pid,)):
@@ -733,7 +725,7 @@ def run(args):
         try:
             for shard, gpu in enumerate(gpus):
                 directory = work / "shards" / f"{shard+1}of{len(gpus)}"
-                # A never-started shard on parent recovery needs a fresh worker.
+
                 resume_worker = directory.exists()
                 directory.parent.mkdir(exist_ok=True)
                 fh = (directory.parent / f"worker_{shard+1}of{len(gpus)}.log").open("a" if args.resume else "w", encoding="utf-8")

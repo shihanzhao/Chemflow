@@ -1,13 +1,6 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
-"""Search real Enamine replacements across source molecules and BRICS anchor pairs.
-
-This is a prepare-only step. It does not launch flow sampling. Source molecules
-come from the ungated first-flow run recorded in a validated self-anchor spec.
-Only real catalog reagents and single-handle product cores enter the output
-spec. Multi-interface source fragments may nominate one site touching the same
-bridge; discarded source bonds are recorded. This does not prove a full route.
-"""
+"""Building-block pair preparation."""
 from __future__ import annotations
 
 import argparse
@@ -28,7 +21,7 @@ from optdiffusion.anchor_sample import brics_atom_components
 
 
 def bridging_interface_choices(mol, pair):
-    """Choose one site on each anchor touching the same original free bridge."""
+
     anchors = [set(p) for p in pair]
     free = set(range(mol.GetNumAtoms())) - anchors[0] - anchors[1]
     choices = set()
@@ -43,7 +36,7 @@ def bridging_interface_choices(mol, pair):
 
 
 def select_source_interfaces(entry, choice):
-    """Record old boundary sites dropped when mapping one handle per block."""
+
     selected = copy.deepcopy(entry)
     original = [list(fr["iface_local"]) for fr in selected["frags"]]
     dropped = [[li for li in original[fi] if li != choice[fi]] for fi in range(2)]
@@ -68,7 +61,7 @@ def select_source_interfaces(entry, choice):
 
 
 def source_pool(base, out, min_atoms, max_atoms, interface_policy):
-    """Enumerate source molecules, BRICS pairs and explicit bridge interfaces."""
+
     entries, variant_owner, rows, source_files = {}, {}, [], []
     for pid, parent in base["pockets"].items():
         expected = int(base["source_rows"][pid]["num_valid"])
@@ -181,7 +174,7 @@ def source_pool(base, out, min_atoms, max_atoms, interface_policy):
 
 
 def evenly_spaced_variants(entries, owner, cap):
-    """Bound scan cost while sampling across the full source/pair enumeration."""
+
     if cap == 0:
         return entries, owner, {pid: sum(p == pid for p in owner.values())
                                 for pid in dict.fromkeys(owner.values())}

@@ -1,26 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""把 SPINDR(全蛋白 PDB + 配体 SDF) 转成与 CrossDocked 同 schema 的 LMDB（§1.36）。
 
-复用 CrossDocked 同一套特征器（extract_ligand_features / PDBProtein / compute_pocket_pharm），
-逐复合物产出与 crossdock_dataset_v2 完全一致的 record，便于后续 ConcatDataset + 并集 split。
-
-要点（对齐 CrossDocked）：
-  - 配体 SDF → RDKit mol(removeHs) → extract_ligand_features(mean_center=True)
-  - 全蛋白 PDB → PDBProtein.to_dict_atom() → 口袋按 lig 质心移到原点 → **裁到 --pocket_cutoff_A(默认10Å)**
-    （CrossDocked LMDB 存的是 pocket10，这里把全蛋白裁成同口径；运行时 collate 仍有 500-cap）
-  - 跳过 --exclude_file 里的泄漏系统（与 benchmark 同一蛋白）
-  - meta 记 sysid + split(train/val)，并产出 spindr_split.pt 供并集 split 用
-
-用法:
-  python -m optdiffusion.build_spindr_lmdb \
-      --spindr_root /nvme/zhaosh/data/spindr \
-      --splits train val \
-      --exclude_file /nvme/zhaosh/data/spindr/leak_filter/exclude_systems.txt \
-      --out_dir /nvme/zhaosh/data/spindr/lmdb \
-      --pocket_cutoff_A 10.0 [--limit 0]
-输出: <out_dir>/spindr_atomspace_v2.lmdb + <out_dir>/spindr_split.pt
-"""
 import argparse, glob, os, pickle, sys
 import lmdb
 import numpy as np
@@ -44,7 +24,7 @@ def first_valid_mol(sdf_path):
 
 
 def build_record(pdb_path, sdf_path, cutoff_A):
-    """返回与 CrossDocked 同 schema 的 record 或 None。"""
+
     mol = first_valid_mol(sdf_path)
     if mol is None:
         return None
@@ -59,7 +39,7 @@ def build_record(pdb_path, sdf_path, cutoff_A):
     lig_mean = torch.from_numpy(mol.GetConformer().GetPositions().mean(axis=0).astype("float32"))
     pocket_xyz = pocket_xyz - lig_mean
 
-    # 全蛋白 → 裁到 ligand 周围 cutoff_A（对齐 CrossDocked pocket10）
+
     if cutoff_A > 0:
         d = torch.cdist(pocket_xyz, lig["xyz"])
         keep = d.min(dim=-1).values <= cutoff_A

@@ -1,40 +1,6 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
-"""从一轮已有产出里造「锚定规格」（--anchor_spec 吃的 json）。
 
-阶段 2a · 自锚重生成
---------------------
-先让模型自由生成一轮 → 本脚本把每个口袋挑出的那个分子按 BRICS 拆成片段 →
-选 m 块、连同**真实空间三维坐标**写成 spec → 再用
-`python -m optdiffusion.anchor_recon_guard --anchor_spec <json>` 把这几块钉死、
-让模型重新长出连接处。
-
-**不换砌块**：2a 锚的就是分子自己的片段，它是检索版（2b）的上界 ——
-自己的片段几何上本来就与口袋相容，连这个都修不回来，换外来砌块只会更差。
-
-用法（从仓库根目录跑）
-----------------------
-    cd /nvme/zhaosh/code/CovaGen-main
-    python tools/make_anchor_spec.py \\
-        --run_dir /nvme/zhaosh/runs/bench_xxx \\
-        --out /nvme/zhaosh/runs/spec_self2.json \\
-        --n_frags 2 --frag_min_atoms 5 --frag_max_atoms 7
-
-口径要点（写错了不报错，所以都加了断言）
-----------------------------------------
-1. 🔴 **坐标系**：generated_mols.sdf 里是**真实空间**坐标，spec 就存真实空间，
-   由 anchor_sample 在拿到 ref_centroid 后自己减。spec 里 coord_space="real"，
-   anchor_sample 只认这一个值。
-2. 🔴 **BRICS 口径同源**：直接 import anchor_sample.pick_brics_fragments，
-   不在这里重写一份。两处各有一份实现是本仓库 AGENTS.md 明令禁止的。
-3. 🔴 **接口位**：锚定原子中，在**源分子**里与非锚定重原子成键的那些。
-   为空则拒绝该口袋（开排斥后分子接不上锚）。
-4. **spec 自洽**：口袋级存 `anchor_bonds`（**全局**下标 + 键级 + 芳香标志）与
-   `anchor_aromatic`，判决工具据此比对，不回头翻源目录（源目录可能已被覆盖）。
-   全局而非逐片段：两块锚可能在源分子里直接相连，逐片段会把这种键整条丢掉。
-5. **fail-close**：读不出、拆不出、片段不够、接口位为空的口袋一律跳过并**记原因**，
-   不静默丢；一个都没造出来则硬报错，不产出空 spec。
-"""
 from __future__ import annotations
 
 import argparse
@@ -51,7 +17,7 @@ RDLogger.DisableLog("rdApp.*")
 
 
 def import_picker(training_dir: str):
-    """口径同源：用 anchor_sample 里那一份 BRICS 拆解，不重写。"""
+
     cands = [training_dir] if training_dir else []
     here = os.path.dirname(os.path.abspath(__file__))
     cands += [os.path.join(here, "..", "CovaGen_uncond_cond", "training"),
@@ -67,7 +33,7 @@ def import_picker(training_dir: str):
         try:
             from optdiffusion.anchor_sample import pick_brics_fragments
             return pick_brics_fragments
-        except Exception as e:      # noqa: BLE001
+        except Exception as e:
             raise SystemExit(
                 f"[fatal] 找到了 {d}/optdiffusion 但 import 失败：{e}\n"
                 f"        （anchor_sample 依赖 torch/rdkit/run_benchmark，"
@@ -78,7 +44,7 @@ def import_picker(training_dir: str):
 
 
 def read_pocket_mols(pocket_dir: str):
-    """优先 generated_mols.sdf，缺失退回 mol_*.sdf（坑 #3：两种文件并存）。"""
+
     g = os.path.join(pocket_dir, "generated_mols.sdf")
     out, n_bad = [], 0
     if os.path.isfile(g):
@@ -98,17 +64,17 @@ def read_pocket_mols(pocket_dir: str):
 
 
 def usable(mol):
-    """能拆 BRICS 就得先能 sanitize；带 3D 构象是硬要求（要拿真实坐标）。"""
+
     if mol is None or mol.GetNumConformers() == 0:
         return None
     m = Chem.Mol(mol)
     try:
         Chem.SanitizeMol(m)
-    except Exception:       # noqa: BLE001
+    except Exception:
         return None
     try:
         m = Chem.RemoveHs(m)
-    except Exception:       # noqa: BLE001
+    except Exception:
         return None
     if m.GetNumConformers() == 0:
         return None
@@ -116,14 +82,7 @@ def usable(mol):
 
 
 def anchor_bonds_global(mol, flat):
-    """**全部**锚定原子之间的键，全局下标（0..k-1，flat 的顺序）。
 
-    🔴 必须是全局而非逐片段：两块锚在源分子里可能直接相连（苯环–吗啉），
-       逐片段存会把这种跨片段键整条丢掉，判决时被当成「本来就没有键」而算作一致 ——
-       一个只会让数字变好看的静默错误。
-    判决工具拿它当「原样」的基准，所以 spec 必须自洽，不回头翻源目录
-    （源目录可能已被覆盖，那样会静默拿到另一批分子）。
-    """
     pos = {int(a): gi for gi, a in enumerate(flat)}
     out = []
     for gi, i in enumerate(flat):
@@ -139,13 +98,13 @@ def anchor_bonds_global(mol, flat):
 
 
 def anchor_aromatic_global(mol, flat):
-    """锚定原子里芳香原子的全局下标。"""
+
     return [gi for gi, i in enumerate(flat)
             if mol.GetAtomWithIdx(int(i)).GetIsAromatic()]
 
 
 def iface_local(mol, idxs, anchored_set):
-    """片段内与「非锚定重原子」成键的原子（局部下标）。"""
+
     out = []
     for li, i in enumerate(idxs):
         for nb in mol.GetAtomWithIdx(int(i)).GetNeighbors():
@@ -223,16 +182,15 @@ def main():
                 continue
             cand = [ok[args.pick_index]]
         else:
-            cand = ok          # 扫到第一个能造出锚的为止
+            cand = ok
 
-        # 🔴 一个口袋有十几二十个分子，只试第一个就放弃会把口袋数严重低估。
-        #    扫的顺序是确定的（SDF 里的顺序），所以结果仍可复现。
+
         src_i, mol, picks, last_err = None, None, None, ""
         for ci, cm in cand:
             try:
                 picks = pick_brics_fragments(cm, args.frag_min_atoms, args.which,
                                              args.frag_max_atoms, args.n_frags)
-            except Exception as e:      # noqa: BLE001
+            except Exception as e:
                 last_err = str(e)[:160]
                 picks = None
                 continue
@@ -337,7 +295,7 @@ def main():
           f"(min {min(cov):.3f} / max {max(cov):.3f})")
     if bad:
         print(f"      跳过：{bad}")
-    # 🔴 覆盖率天花板提醒：BRICS 片段的并集从来不是全分子，连接链不属于任何片段。
+
     if max(cov) >= 0.999:
         print("      ⚠ 有口袋覆盖率=1.0（锚=整分子，无自由原子），下游会拒绝它")
 

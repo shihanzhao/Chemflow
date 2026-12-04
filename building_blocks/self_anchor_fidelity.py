@@ -1,28 +1,6 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
-"""阶段 2a 的保真率判决 —— 比对基准是 **spec**，不是 benchmark 的参考配体。
 
-为什么不能用 tools/anchor_fidelity.py
-------------------------------------
-`anchor_fidelity.py` 拿 `ref_idx` 去 benchmark 的参考配体上取坐标。2a 的"参考"是
-**模型自己生成的那个分子**（记在 spec 里），两者毫无关系。用它会拿错基准，
-而且**不会报错**，只会给出一个看着正常其实无意义的数。
-
-口径与 anchor_fidelity 逐条对齐（这样三轮数字可以横向比）
---------------------------------------------------------
-  锚点就位率    = 就位锚点数 / (分子数 × k)            —— 原子级
-  内部键一致率  = 一致的原子对 / 可比原子对             —— 对级，含"两边都无键"算一致
-  芳香保持率    = 输出里仍芳香的 / spec 里芳香的        —— 原子级
-  片段完整率    = 四条同时成立的分子比例                —— 分子级，严格 AND
-  **完整锚定分子绝对数** = 上面那条的分子个数            —— 判决用这个，不用比率
-
-用法（仓库根目录）
-------------------
-    python tools/self_anchor_fidelity.py \\
-        --run_dir /nvme/zhaosh/runs/self2_10 \\
-        --spec    /nvme/zhaosh/runs/spec_self2.json \\
-        --out_csv /nvme/zhaosh/runs/self2_10/self_fidelity.csv
-"""
 from __future__ import annotations
 
 import argparse
@@ -39,12 +17,7 @@ RDLogger.DisableLog("rdApp.*")
 
 
 def read_pocket_mols(pocket_dir: str):
-    """与 tools/anchor_fidelity.py::read_outputs 逐条一致 —— 两处口径必须同源。
 
-    \U0001f534 必须 sanitize=False 读进来后**再试 SanitizeMol**：SDF 里是 Kekule 式，
-       不 sanitize 则芳香标志全为 False、芳香键读成 SINGLE/DOUBLE，
-       「芳香保持率」会恒为 0、「键一致率」会莫名偏低 —— 跑得通、有输出、全是错的。
-    """
     g = os.path.join(pocket_dir, "generated_mols.sdf")
     out, n_bad = [], 0
     if os.path.isfile(g):
@@ -54,7 +27,7 @@ def read_pocket_mols(pocket_dir: str):
                 continue
             try:
                 Chem.SanitizeMol(m)
-            except Exception:       # noqa: BLE001
+            except Exception:
                 pass
             out.append(m)
         if out:
@@ -66,7 +39,7 @@ def read_pocket_mols(pocket_dir: str):
                 continue
             try:
                 Chem.SanitizeMol(m)
-            except Exception:       # noqa: BLE001
+            except Exception:
                 pass
             out.append(m)
             break
@@ -74,7 +47,7 @@ def read_pocket_mols(pocket_dir: str):
 
 
 def flatten(entry):
-    """spec 的一个口袋 → (真实空间坐标 [k,3], 元素 [k], 原子序数 [k])。"""
+
     xyz, els = [], []
     for fr in entry["frags"]:
         xyz.extend(fr["xyz"])
@@ -85,7 +58,7 @@ def flatten(entry):
 
 
 def judge(out_mol, ref_xyz, ref_nums, bonds, arom, tol):
-    """把 spec 的 k 个锚点逐位映射到输出分子上，按 anchor_fidelity 的口径打分。"""
+
     oo = out_mol.GetConformer().GetPositions()
     o_nums = np.array([a.GetAtomicNum() for a in out_mol.GetAtoms()])
     k = ref_xyz.shape[0]
@@ -95,7 +68,7 @@ def judge(out_mol, ref_xyz, ref_nums, bonds, arom, tol):
         d = np.linalg.norm(oo - ref_xyz[i], axis=1)
         j = int(d.argmin())
         if d[j] > tol:
-            continue                        # 该锚点在输出里找不到原子
+            continue
         mapping[i] = j
         dists.append(float(d[j]))
         if o_nums[j] != ref_nums[i]:
@@ -109,7 +82,7 @@ def judge(out_mol, ref_xyz, ref_nums, bonds, arom, tol):
             if a not in mapping or b not in mapping:
                 continue
             n_pair += 1
-            rt = bmap.get((a, b))                      # None = spec 里两者无键
+            rt = bmap.get((a, b))
             ob = out_mol.GetBondBetweenAtoms(mapping[a], mapping[b])
             ot = str(ob.GetBondType()) if ob else None
             if rt == ot:
@@ -157,7 +130,7 @@ def main():
 
     for pid, entry in sorted(spec["pockets"].items()):
         d = os.path.join(args.run_dir, pid)
-        base = {"pocket": pid, "k": 0,   # 下面用 ref_xyz 的行数覆盖
+        base = {"pocket": pid, "k": 0,
                 "frag": ".".join(f["smiles"] for f in entry["frags"]),
                 "src_id": entry.get("src_id", "")}
         ref_xyz, els, nums = flatten(entry)
@@ -189,7 +162,7 @@ def main():
             continue
 
         n = len(per)
-        f = lambda key: sum(p[key] for p in per)          # noqa: E731
+        f = lambda key: sum(p[key] for p in per)
         rows.append({
             **base, "status": "ok", "n_mol": n, "n_unreadable": n_bad,
             "就位率": round(f("placed") / (n * base["k"]), 4),

@@ -1,45 +1,6 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
-"""三臂消融的采样/评测驱动 —— **纯推理端，不重训**，不改 `run_benchmark.py` 一个字节。
-
-做法：import 生产评测脚本，猴补它命名空间里的 `load_ckpt`，在**权重加载完成之后**
-做消融手术，然后原样调用它的 `main()`。采样、门控、去重、打分、出表全部复用生产实现。
-
-用法
-----
-    cd /nvme/zhaosh/code/CovaGen-main/CovaGen_uncond_cond/training
-
-    # 先空跑：只加载 ckpt、打印将被置零的张量范数，不采样（几秒）
-    CUDA_VISIBLE_DEVICES=3 python -m optdiffusion.run_benchmark_ablate \\
-        --ablate nochem --ablate_dry_run \\
-        --ckpt /nvme/zhaosh/runs/flow_v2_spindr_10A/final_step_00700000.pt \\
-        --output_dir /nvme/zhaosh/runs/flow_v2_spindr_10A/ablate_nochem \\
-        <...其余参数与主表口径逐字相同...>
-
-    # 确认范数不为 0 后，去掉 --ablate_dry_run 正式跑
-
-⚠ `--output_dir` 在这个包装器里是**必填**（`run_benchmark` 自己默认 None → 造带时间戳
-  的目录，消融标记写不进去、三臂事后分不清）。
-⚠ `--ablate_dry_run` 仍需凑齐 `run_benchmark` 的全部必填参数（它走的是同一个 get_args）。
-  空跑会建出 out_dir 但不写 `ABLATE_MODE.json` / `ablate_report.json`。
-
-三臂与对照
-----------
-    对照   = 主表已有的 `flow_v2_spindr_10A/bench_700k_druglike_v2`（不用重跑）
-    nochem / nogeom / noattn = 同一个 ckpt + 同一套参数，只多一个 --ablate
-
-🔴 **四臂必须逐字同参**（门、n_atoms 模式、TARGET_VALID、seed 全一样），
-   否则表里的差不是消融造成的。参考 `run_chemprior_ablation_v2.sh` 的交付配置：
-   `--druglike_gate --require_rings 1 --require_aromatic 0 --max_alerts 2
-    --gate_max_tier 3 --n_atoms_mode pocket --n_atoms_prior ... --pocket_cutoff_A 10.0`
-
-🔴 **补丁点是 `RB.load_ckpt` 而不是 `build_model`。**
-   `nochem`/`nogeom` 是把训练好的权重置零；补在 `build_model` 上会被随后的
-   `load_state_dict` 原样覆盖回去，消融**完全失效且不报任何错**。
-   另外 `run_benchmark.py:97` 是 `from ... import load_ckpt`，名字在导入时就绑进了
-   `run_benchmark` 的命名空间 —— 补 `pl_sample_flow_v2.load_ckpt` **没用**，
-   必须补 `run_benchmark.load_ckpt`（`main()` 第 1100 行按模块全局查找）。
-"""
+"""Benchmark component ablation."""
 
 import json
 import os
@@ -55,8 +16,7 @@ from optdiffusion.ablate_modules import (
 
 
 def _pop_flags(argv):
-    """摘掉 --ablate / --ablate_dry_run —— RB.get_args() 用的是 parse_args()，
-    见到不认识的参数会直接 exit(2)。"""
+
     mode, dry, rest, i = None, False, [], 0
     while i < len(argv):
         a = argv[i]
@@ -99,12 +59,7 @@ def main():
     if mode not in ABLATE_MODES:
         raise SystemExit(f"[fatal] --ablate={mode!r} 不认识，可选 {ABLATE_MODES}")
 
-    # ── --output_dir 必填 ────────────────────────────────────────────────
-    # 🔴 run_benchmark.py:250 的 --output_dir 默认是 None，此时它会自己造一个
-    #    **带时间戳**的 benchmark_root/results/run_<ts>/。那样一来：
-    #      · 我在这里写的 ABLATE_MODE.json 落不到真正的结果目录 → 防串臂形同虚设；
-    #      · 结果目录里没有任何记录说明它是哪一臂产出的，事后无从分辨。
-    #    所以这个包装器强制要求显式指定。
+
     out_dir = _arg_of(rest, "--output_dir")
     if not out_dir:
         raise SystemExit(
@@ -127,18 +82,16 @@ def main():
         os.makedirs(out_dir, exist_ok=True)
         json.dump({"ablate": mode}, open(marker, "w", encoding="utf-8"))
 
-    # ── 猴补 RB.load_ckpt：手术在权重加载**之后** ─────────────────────────
+
     _orig_load = RB.load_ckpt
 
     def load_ckpt_ablated(args, device):
-        model, train_args = _orig_load(args, device)      # 权重已就位
+        model, train_args = _orig_load(args, device)
         n_layers = len(model.layers)
         rep = apply_ablation(model, mode)
         want = expected_modules(mode, n_layers)
 
-        # 🔴 手术必须**不消耗任何随机性**：main() 在 load_ckpt 之前调了
-        #    set_seed(args.seed)，四臂要从同一批初始噪声出发才可比。
-        #    置零和换 __class__ 都不抽随机数 —— 这条性质不能在以后改动中破坏。
+
         used_ema = bool(getattr(args, "use_ema", True))
         print(f"\n[ablate] mode={mode}  n_layers={n_layers}  "
               f"命中模块 {rep['n_modules']}/{want}  "
@@ -152,7 +105,7 @@ def main():
 
         if rep["zeroed"]:
             tot = rep["norm_before"]
-            # 按范数从大到小，只打前 6 条 + 合计
+
             top = sorted(rep["zeroed"], key=lambda kv: -kv[1])[:6]
             for name, nrm in top:
                 print(f"[ablate]   置零前 ‖{name}‖ = {nrm:.4f}", flush=True)
@@ -169,7 +122,7 @@ def main():
         print(f"[ablate]   params={info['n_params']:,}  modules={info['modules']}\n",
               flush=True)
 
-        # 落盘 —— stdout 会滚过去，而这些范数是"消融确实生效"的唯一证据。
+
         if not dry:
             with open(os.path.join(out_dir, "ablate_report.json"),
                       "w", encoding="utf-8") as fh:

@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Read-only single-block export on 66; frozen paired Vina docking on 156."""
+"""Single-block paired Vina evaluation."""
 import argparse
 from collections import Counter
 from contextlib import closing
@@ -75,7 +75,6 @@ def report(out, data, rows, state):
     return result
 
 
-# Only this imported module instance is adapted. Original files/protocols stay frozen.
 V.VERSION = VERSION
 V.validate_dataset = validate_dataset
 V.report = report
@@ -163,8 +162,8 @@ def export(args):
                 geom[pid] = C.V.pocket_arrays(pdb)
             require(C.V.pocket_geometry(mol, geom[pid], runtime['clash_scale'])['clash_atoms'] == 0, 'Product clash check failed')
             require(C.Chem.MolToSmiles(mol, isomericSmiles=True) == prod['smiles'] and C.Chem.MolToMolBlock(mol) == prod['molblock'], 'Raw replay differs from generated product')
-            # Preserve the original SDF bytes/coordinates. Do not reinterpret the
-            # dedup identity using MolBlock readback (it can infer unspecified stereo).
+
+
             idx = counts[pid]; counts[pid] += 1
             sid = f"{pid}/source/{prod['source_index']}"
             common = dict(pocket=pid, pocket_path=f'pockets/{pid}.pdb', source_index=prod['source_index'], source_task_id=sid)

@@ -1,47 +1,6 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
-"""锚定采样 —— 在整条流上钉死配体的一个子结构（Replacement Guidance 风格）。
-
-**纯推理端，不重训，不改 run_benchmark.py 一个字节。**
-patch RB.build_pocket_batch_from_pdb（构锚）与 RB.sample_for_pocket（走锚定采样器）。
-
-用法（必须从 training/ 目录跑）
-------------------------------
-    cd /nvme/zhaosh/code/CovaGen-main/CovaGen_uncond_cond/training
-    python -m optdiffusion.anchor_sample --output_dir <DIR> <主表口径参数...>
-    # 开启排斥约束（治 2026-09-22 测出的跨界多连）：加 --repel_margin 0.45
-
-设计依据（2026-09-22 读代码确认）
---------------------------------
-1. 锚定写回 x_t，不能写 x̃1。x̃1 每步由 x_t 重算，改它下一步就被覆盖。
-2. 原子类型只需开局置好：`_sample_absorbing_with_mask` 只写 MASK 位置，
-   全仓无 re-mask 分支，已解掩的类型天然冻结。
-3. 解掩调度必须扣掉 k，否则前 k/N 的步数空转、末尾集中补齐（守卫会拦）。
-4. 键不锚。交付口径 --reconstruct_mode rdkit 丢弃模型键，由 targetdiff_recon 的
-   OpenBabel connect_the_dots + PerceiveBondOrders 从几何重建。
-5. 坐标系：mean-centered（原点 = 参考配体质心），锚定坐标 = 真实坐标 − ref_centroid。
-6. 采样循环与模型内部都不做去质心，故硬覆盖坐标安全。
-
-排斥约束（2026-09-23 新增，--repel_margin > 0 时生效）
-----------------------------------------------------
-探针 #7 实测：锚定机制本身成功（就位 0.9611、键一致 0.9246、断言未开火），
-但**片段完整率仅 0.2294**，主因是**跨界多连** —— 跨界键数与完整率几乎单调对应
-（BAZ2A 跨界 1.0 → 完整 1.0；AKT1 跨界 8.08 → 完整 0）。
-
-机制：锚定原子的坐标是真实晶体坐标，但周围自由原子由模型生成，而**模型看不到
-"这些原子价态已饱和"** —— 它只吃 xyz + atom_type。自由原子被摆进成键距离内，
-OpenBabel 纯按距离判键 → 芳香环被连死（芳香保持率仅 0.5718）。
-
-对策：每步坐标更新后，把落在锚定原子共价成键半径内的自由原子沿径向推出，
-**只放行原始片段真正的接口位**（参考配体中与非锚定原子成键的那些锚定原子）。
-阈值 = r_cov(自由) + r_cov(锚定) + margin；MASK 态原子按碳的半径算。
-
-⚠ 已知风险（必须在结果里看，不能假设不存在）：推得太开会让分子断裂，而
-   mol_reconstruct 的 keep_largest_frag=True 会静默丢掉含锚定原子的碎片
-   —— 表现为 anchor_fidelity 的**就位率下降**。修跨界和防断裂是一对权衡。
-
-🔴 --output_dir 必填：run_benchmark 默认 None 会造带时间戳的目录，锚定标记落不进去。
-"""
+"""Fixed-core flow-matching sampling."""
 from __future__ import annotations
 
 import hashlib
@@ -62,18 +21,16 @@ from optdiffusion.ligand_features import ATOM_TYPES, N_ATOM_TYPES, N_PHARM
 _SYM2IDX = {s: i for i, s in enumerate(ATOM_TYPES)}
 _OTHER_IDX = _SYM2IDX["Other"]
 _PT = Chem.GetPeriodicTable()
-# ATOM_TYPES 的 Other 在重建时被当作 C（mol_reconstruct._ATOM_NUM），半径同样按 C 算
+
 _RCOV = torch.tensor(
     [_PT.GetRcovalent(6 if s == "Other" else _PT.GetAtomicNumber(s)) for s in ATOM_TYPES]
-    + [_PT.GetRcovalent(6)],          # 末位 = MASK 态，保守按碳
+    + [_PT.GetRcovalent(6)],
     dtype=torch.float32)
 
 _ANCHOR: Optional[dict] = None
 _STATS: List[dict] = []
-_SPEC: Optional[dict] = None        # --anchor_spec 读进来的外部锚定规格（2a/2b 用）
+_SPEC: Optional[dict] = None
 
-
-# ════════════════════════ 锚的构造 ════════════════════════
 
 def pick_brics_fragment(*a, **kw):
     raise RuntimeError(
@@ -82,7 +39,7 @@ def pick_brics_fragment(*a, **kw):
 
 
 def brics_atom_components(mol: Chem.Mol) -> List[List[int]]:
-    """全部 BRICS 原子索引片段；选锚与验证工具共用，不去重、不滤小片段。"""
+
     heavy = {a.GetIdx() for a in mol.GetAtoms() if a.GetAtomicNum() > 1}
     if not heavy:
         raise RuntimeError("参考配体没有重原子")
@@ -104,7 +61,7 @@ def brics_atom_components(mol: Chem.Mol) -> List[List[int]]:
 
 def pick_brics_fragments(mol: Chem.Mol, min_atoms: int, which: str,
                          max_atoms: int = 0, n_frags: int = 1) -> List[List[int]]:
-    """按大小选 n_frags 块；max_atoms 限制每块，不限制总锚原子数。"""
+
     heavy = {a.GetIdx() for a in mol.GetAtoms() if a.GetAtomicNum() > 1}
     cand = brics_atom_components(mol)
     sizes = sorted((len(c) for c in cand), reverse=True)
@@ -118,9 +75,7 @@ def pick_brics_fragments(mol: Chem.Mol, min_atoms: int, which: str,
     cand.sort(key=len, reverse=True)
     picks = cand[:n_frags] if which == "largest" else cand[-n_frags:]
 
-    # 🔴 最大片段 == 全部重原子：锚定它等于把参考配体原样抄回去，模型什么都没生成。
-    #    2026-09-22 AROE_THET8 就是这一种，当时错误地在下游以"无自由原子"报错、
-    #    且每个 mini-batch 重复报一次。这里在构锚时一次性说清楚。
+
     union = set()
     for p in picks:
         union |= set(p)
@@ -156,7 +111,7 @@ def build_anchor(ref_mol: Chem.Mol, ref_centroid: torch.Tensor,
             n_other += 1
     atype = torch.tensor(atype, dtype=torch.long)
 
-    # ── 接口位：参考配体中与**非锚定重原子**成键的锚定原子 ──────────────
+
     fset = set(frag_idx)
     iface_local = []
     for li, i in enumerate(frag_idx):
@@ -190,7 +145,7 @@ def build_anchor(ref_mol: Chem.Mol, ref_centroid: torch.Tensor,
 
 
 def pocket_id_from_path(pdb_path) -> str:
-    """由口袋 pdb 路径推 pocket_id。benchmark 的命名是 <id>_pocket.pdb。"""
+
     b = os.path.basename(str(pdb_path))
     for suf in ("_pocket.pdb", ".pdb"):
         if b.endswith(suf):
@@ -200,12 +155,7 @@ def pocket_id_from_path(pdb_path) -> str:
 
 def build_anchor_from_spec(entry: dict, ref_centroid: torch.Tensor,
                            pid: str) -> dict:
-    """从外部 spec 构锚。与 build_anchor 返回同样的字段。
 
-    \U0001f534 坐标系：spec 里存的是**真实空间**坐标（generated_mols.sdf 的口径），
-       这里减去 ref_centroid 转成采样器内部的 mean-centered 空间。写错不报错、
-       分子会整体平移到口袋外，所以下面有显式断言。
-    """
     frags = entry.get("frags")
     if not frags:
         raise RuntimeError(f"\U0001f534 spec 中口袋 {pid} 的 frags 为空")
@@ -244,7 +194,7 @@ def build_anchor_from_spec(entry: dict, ref_centroid: torch.Tensor,
     atype_t = torch.tensor(atype, dtype=torch.long)
     if bool((atype_t >= N_ATOM_TYPES).any()):
         raise RuntimeError(f"\U0001f534 {pid} 锚定原子类型越界")
-    # 真实空间坐标本该落在口袋附近；减完质心若仍远在天边，多半是坐标系传错了
+
     rmax = float(xyz.norm(dim=-1).max().item())
     if rmax > 60.0:
         raise RuntimeError(
@@ -274,40 +224,35 @@ def load_spec(path: str) -> dict:
     return sp
 
 
-# ════════════════════════ 排斥约束 ════════════════════════
-
 def repel_free_atoms(x: torch.Tensor, mask_l: torch.Tensor, state_idx: torch.Tensor,
                      k: int, r_anchor: torch.Tensor, iface_mask: torch.Tensor,
                      margin: float, iters: int) -> Tuple[torch.Tensor, int, float]:
-    """把自由原子沿径向推出锚定原子的成键半径之外。接口锚点不设限。
 
-    返回 (新坐标, 推动次数, 最大位移)。纯几何操作，不消耗随机性（退化方向除外）。
-    """
     B, N, _ = x.shape
     dev = x.device
     free = mask_l.clone()
-    free[:, :k] = False                                       # 锚定原子自己不推
+    free[:, :k] = False
 
-    r_free = _RCOV.to(dev)[state_idx.clamp(max=N_ATOM_TYPES)]  # (B,N) MASK→碳
-    thr = r_free.unsqueeze(-1) + r_anchor.view(1, 1, k) + margin        # (B,N,k)
-    thr = thr.masked_fill(iface_mask.view(1, 1, k), -1.0)      # 接口位放行
+    r_free = _RCOV.to(dev)[state_idx.clamp(max=N_ATOM_TYPES)]
+    thr = r_free.unsqueeze(-1) + r_anchor.view(1, 1, k) + margin
+    thr = thr.masked_fill(iface_mask.view(1, 1, k), -1.0)
 
     n_push, max_disp = 0, 0.0
     for _ in range(max(iters, 1)):
-        d = torch.cdist(x, x[:, :k])                           # (B,N,k)
+        d = torch.cdist(x, x[:, :k])
         viol = (thr - d).masked_fill(~free.unsqueeze(-1), -1e9)
-        best, jbest = viol.max(-1)                             # (B,N)
+        best, jbest = viol.max(-1)
         act = best > 0
         if not bool(act.any()):
             break
         aj = torch.gather(x[:, :k], 1, jbest.unsqueeze(-1).expand(B, N, 3))
         vec = x - aj
         nrm = vec.norm(dim=-1, keepdim=True)
-        deg = nrm.squeeze(-1) < 1e-8                           # 与锚点重合 → 方向未定义
+        deg = nrm.squeeze(-1) < 1e-8
         if bool(deg.any()):
             vec = torch.where(deg.unsqueeze(-1), torch.randn_like(vec), vec)
             nrm = vec.norm(dim=-1, keepdim=True)
-        target = torch.gather(thr, 2, jbest.unsqueeze(-1))     # (B,N,1)
+        target = torch.gather(thr, 2, jbest.unsqueeze(-1))
         newx = aj + vec / nrm.clamp_min(1e-8) * target
         disp = (newx - x).norm(dim=-1)
         max_disp = max(max_disp, float((disp * act).max().item()))
@@ -317,13 +262,11 @@ def repel_free_atoms(x: torch.Tensor, mask_l: torch.Tensor, state_idx: torch.Ten
     return x, n_push, max_disp
 
 
-# ════════════════════════ 锚定采样器 ════════════════════════
-
 @torch.no_grad()
 def sample_anchored(model, pocket_b1, Nl_list, n_steps, solver, sigma_init,
                     device, anchor: dict, repel_margin: float = 0.0,
                     repel_iters: int = 3):
-    """_sample_absorbing_with_mask 的锚定版。差异以 # ANCHOR / # REPEL 标注。"""
+
     B, Nl_max = len(Nl_list), max(Nl_list)
     K_a, MASK_IDX = N_ATOM_TYPES, N_ATOM_TYPES
     K_a_in = K_a + 1
@@ -347,9 +290,9 @@ def sample_anchored(model, pocket_b1, Nl_list, n_steps, solver, sigma_init,
     a_typ = anchor["atype"].to(device).unsqueeze(0).expand(B, -1).contiguous()
     sl = slice(0, k)
 
-    # REPEL 预备
+
     do_repel = repel_margin > 0.0
-    r_anchor = _RCOV.to(device)[anchor["atype"].to(device)]        # (k,)
+    r_anchor = _RCOV.to(device)[anchor["atype"].to(device)]
     iface_mask = torch.zeros(k, dtype=torch.bool, device=device)
     iface_mask[torch.tensor(anchor["iface"], dtype=torch.long, device=device)] = True
     if do_repel and bool(iface_mask.all()):
@@ -357,11 +300,11 @@ def sample_anchored(model, pocket_b1, Nl_list, n_steps, solver, sigma_init,
 
     state_idx = torch.full((B, Nl_max), MASK_IDX, dtype=torch.long, device=device)
     state_idx.masked_fill_(~mask_l, 0)
-    state_idx[:, sl] = a_typ                          # ANCHOR-1 开局解掩
+    state_idx[:, sl] = a_typ
 
     x_xyz = torch.randn(B, Nl_max, 3, device=device) * sigma_init
     x_xyz = x_xyz * mask_l.unsqueeze(-1).float()
-    x_xyz[:, sl] = a_xyz                              # ANCHOR-2 初值
+    x_xyz[:, sl] = a_xyz
 
     lig_pharm = torch.zeros(B, Nl_max, N_PHARM, device=device)
     lig_pharm[..., -1] = 1.0
@@ -383,26 +326,26 @@ def sample_anchored(model, pocket_b1, Nl_list, n_steps, solver, sigma_init,
         if solver == "heun":
             x_mid = x_xyz + dt * v_pred
             x_mid = x_mid * mask_l.unsqueeze(-1).float()
-            x_mid[:, sl] = a_xyz  # 两次速度评估都必须看到同一组固定锚
+            x_mid[:, sl] = a_xyz
             v_mid, _, _, _ = model({**ligand_t, "xyz": x_mid}, pocket,
                                    torch.full((B,), t_next, device=device))
             x_xyz = x_xyz + dt * 0.5 * (v_pred + v_mid)
         else:
             x_xyz = x_xyz + dt * v_pred
         x_xyz = x_xyz * mask_l.unsqueeze(-1).float()
-        x_xyz[:, sl] = a_xyz                          # ANCHOR-3 每步硬覆盖
+        x_xyz[:, sl] = a_xyz
 
-        if do_repel:                                  # REPEL 每步都做，含最后一步
+        if do_repel:
             x_xyz, npush, mdisp = repel_free_atoms(
                 x_xyz, mask_l, state_idx, k, r_anchor, iface_mask,
                 repel_margin, repel_iters)
-            x_xyz[:, sl] = a_xyz                      # 排斥不得动锚点（双保险）
+            x_xyz[:, sl] = a_xyz
             if npush:
                 n_push_tot += npush
                 n_steps_pushed += 1
                 max_push_disp = max(max_push_disp, mdisp)
 
-        # ANCHOR-4 解掩调度扣掉 k
+
         target_unmasked = (t_next * (row_N - k).float()).round().long() + k
         is_masked = (state_idx == MASK_IDX) & mask_l
         n_to_unmask = (target_unmasked - (row_N - is_masked.sum(-1))).clamp(min=0)
@@ -433,7 +376,7 @@ def sample_anchored(model, pocket_b1, Nl_list, n_steps, solver, sigma_init,
         _, p_atype, p_bond, _ = model(ligand_t, pocket, torch.ones(B, device=device))
         last_bond = p_bond
         state_idx = torch.where(still, F.softmax(p_atype.float(), -1).argmax(-1), state_idx)
-    # 正常最后一步也会解掩；不能只在 cleanup 有剩余 MASK 时才做最终排斥。
+
     if do_repel:
         x_xyz, npush, mdisp = repel_free_atoms(
             x_xyz, mask_l, state_idx, k, r_anchor, iface_mask, repel_margin, repel_iters)
@@ -442,7 +385,7 @@ def sample_anchored(model, pocket_b1, Nl_list, n_steps, solver, sigma_init,
             n_push_tot += npush; n_steps_pushed += 1
             max_push_disp = max(max_push_disp, mdisp)
 
-    # ── 硬断言：静默失效的唯一防线 ─────────────────────────────────
+
     if not torch.equal(state_idx[:, sl], a_typ):
         raise RuntimeError("🔴 锚定原子类型在采样中被改写 —— 采样器行为与代码假设不符")
     dmax = float((x_xyz[:, sl] - a_xyz).abs().max().item())
@@ -476,8 +419,6 @@ def sample_anchored(model, pocket_b1, Nl_list, n_steps, solver, sigma_init,
             stats)
 
 
-# ════════════════════════ patch ════════════════════════
-
 def install(anchor_which: str, anchor_min_atoms: int, strip_h: bool,
             repel_margin: float, repel_iters: int,
             anchor_max_atoms: int = 0, anchor_n_frags: int = 1,
@@ -486,8 +427,8 @@ def install(anchor_which: str, anchor_min_atoms: int, strip_h: bool,
 
     def build_patched(pdb_path, ref_mol, *a, **kw):
         global _ANCHOR
-        _ANCHOR = None      # 🔴 先清空：构锚失败会被上游 continue 跳过，
-                            #    不清空则下一个口袋可能用上一个口袋的陈旧锚。
+        _ANCHOR = None
+
         pocket_b1, ref_centroid = orig_build(pdb_path, ref_mol, *a, **kw)
         if use_spec:
             pid = pocket_id_from_path(pdb_path)
@@ -539,10 +480,8 @@ def install(anchor_which: str, anchor_min_atoms: int, strip_h: bool,
           f"  repel_margin={repel_margin} iters={repel_iters}", flush=True)
 
 
-# ════════════════════════ 入口 ════════════════════════
-
 def _pop_flags(argv):
-    """摘掉 --anchor_* / --repel_* —— RB.get_args() 用 parse_args()，遇未知参数 exit(2)。"""
+
     which, min_atoms, strip_h = "largest", 5, True
     margin, iters, rest, i = 0.0, 3, [], 0
     max_atoms, n_frags, spec_path = 0, 1, ""
@@ -640,7 +579,7 @@ def main():
     if spec_path:
         spec["anchor_source"] = "external_spec"
 
-    # 🔴 串目录守卫（坑 #2 同款：一个目录混着两套配置的产物，全程不报错）
+
     marker = os.path.join(out_dir, "ANCHOR_MODE.json")
     if os.path.exists(marker):
         try:

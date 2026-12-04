@@ -1,17 +1,3 @@
-"""CrossDocked atom-space dataset (architecture_spec_v1.0 §2 + §7.2).
-
-Output per __getitem__ (one sample, unpadded):
-    {
-      "ligand": {xyz, atom_type, bond_type, pharm},
-      "pocket": {xyz, element, residue, is_backbone, pharm},
-      "meta":   {protein_filename, ligand_filename, n_atoms},
-    }
-
-LMDB caches the atom-level features (no VAE encoding!).
-Element class space: 6 (C, N, H, S, O, unk)  — matches PDBProtein.atom_dic.
-Residue class space: 21 (20 AAs + unk).
-"""
-
 from __future__ import annotations
 
 import os
@@ -37,11 +23,11 @@ from optdiffusion.ligand_features import (
 
 N_ELEMENT_POCKET = 6
 N_RESIDUE = 21
-POCKET_MAX_ATOMS = 500  # runtime cap to prevent OOM on huge proteins
+POCKET_MAX_ATOMS = 500
 
 
 class CrossDockedAtomSpace(Dataset):
-    """Atom-space dataset for v2 architecture."""
+
 
     LMDB_TAG = "atomspace_v2"
 
@@ -56,7 +42,7 @@ class CrossDockedAtomSpace(Dataset):
         self.raw_path = raw_path.rstrip("/")
         self.index_path = os.path.join(self.raw_path, "crossdocked_pocket10", "index.pkl")
         self.pocket_cutoff_A = pocket_cutoff_A
-        # 口袋裁剪口径写进 LMDB 文件名：不同 cutoff 各自重建、防止悄悄复用错口径库（统一 10Å，工作进展 §9）
+
         _tag = self.LMDB_TAG if pocket_cutoff_A <= 0 else f"{self.LMDB_TAG}_cut{int(round(pocket_cutoff_A))}"
         self.processed_path = os.path.join(save_path, f"crossdocked_pocket10_{_tag}.lmdb")
         self.name2id_path  = os.path.join(save_path, f"crossdocked_pocket10_name2id_{_tag}.pt")
@@ -105,13 +91,13 @@ class CrossDockedAtomSpace(Dataset):
 
         success = fail = 0
         records = []
-        # open LMDB once and write incrementally
+
         _db = lmdb.open(
             self.processed_path,
             map_size=100 * (1024 ** 3),
             create=True, subdir=False, readonly=False,
         )
-        _next_idx = [0]  # mutable counter
+        _next_idx = [0]
         pbar = tqdm(index, desc=f"[{self.LMDB_TAG}] processing")
         for entry in pbar:
             if len(entry) == 3:
@@ -188,7 +174,7 @@ class CrossDockedAtomSpace(Dataset):
                 }
                 records.append(record)
                 success += 1
-                # incremental commit every BATCH records
+
                 if len(records) >= 5000:
                     with _db.begin(write=True) as _txn:
                         for _r in records:
@@ -200,7 +186,7 @@ class CrossDockedAtomSpace(Dataset):
                 continue
             pbar.set_postfix({"ok": success, "fail": fail, "written": _next_idx[0]})
 
-        # flush remainder
+
         if records:
             with _db.begin(write=True) as _txn:
                 for _r in records:
@@ -231,7 +217,7 @@ class CrossDockedAtomSpace(Dataset):
 
 
 def collate_atomspace(batch):
-    """Pad ligand/pocket to max(N) in batch; returns (ligand_dict, pocket_dict, meta_list)."""
+
     import torch.nn.functional as F
 
     B = len(batch)
@@ -245,22 +231,22 @@ def collate_atomspace(batch):
     lig_pharm    = torch.zeros(B, Nl_max, N_PHARM)
     lig_mask     = torch.zeros(B, Nl_max, dtype=torch.bool)
 
-    pkt_feat_dim = N_ELEMENT_POCKET + N_RESIDUE + 1 + N_PHARM  # 35
+    pkt_feat_dim = N_ELEMENT_POCKET + N_RESIDUE + 1 + N_PHARM
     pkt_feat  = torch.zeros(B, Np_max, pkt_feat_dim)
     pkt_xyz   = torch.zeros(B, Np_max, 3)
     pkt_pharm = torch.zeros(B, Np_max, N_PHARM)
     pkt_mask  = torch.zeros(B, Np_max, dtype=torch.bool)
 
-    # ── runtime cap pocket atoms (keep nearest to ligand center) ─────────
+
     capped_batch = []
     for s in batch:
         P = s["pocket"]["xyz"].shape[0]
         if P > POCKET_MAX_ATOMS:
-            # ligand is mean-centered (origin); pocket was shifted by lig_mean
-            # so nearest = smallest |pocket_xyz|
+
+
             d_to_lig = s["pocket"]["xyz"].norm(dim=-1)
             _, idx = d_to_lig.topk(POCKET_MAX_ATOMS, largest=False)
-            idx = idx.sort().values  # keep stable order
+            idx = idx.sort().values
             s_new = dict(s)
             s_new["pocket"] = {k: (v[idx] if torch.is_tensor(v) else v)
                                for k, v in s["pocket"].items()}
@@ -268,9 +254,9 @@ def collate_atomspace(batch):
         else:
             capped_batch.append(s)
     batch = capped_batch
-    # recompute Np_max after capping
+
     Np_max = max(s["pocket"]["xyz"].shape[0] for s in batch)
-    # rebuild pkt buffers (Nl_max unchanged, lig buffers fine)
+
     pkt_feat  = torch.zeros(B, Np_max, pkt_feat_dim)
     pkt_xyz   = torch.zeros(B, Np_max, 3)
     pkt_pharm = torch.zeros(B, Np_max, N_PHARM)

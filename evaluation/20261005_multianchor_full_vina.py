@@ -1,10 +1,5 @@
 #!/usr/bin/env python
-"""Freeze all existing formal products on .66; paired Vina redocking on .156.
-
-Multiple source controls per pocket, selected by exact source_index/job_id.
-The two adjacent, byte-frozen helpers supply the established tool protocol
-and Vina console/PDBQT rounding-interval check; old scripts are not edited.
-"""
+"""Multi-source paired Vina docking."""
 from __future__ import annotations
 
 import argparse
@@ -27,8 +22,8 @@ import time
 VERSION = "full-multisource-vina-20261005-v1"
 FULL_VERSION = "multianchor-full-20261002-v1"
 SELF = Path(__file__).resolve()
-HELPERS = {"20261005_vina_protocol_frozen.py": "06c06690c0ea8aec24f85859d83c2070",
-           "20261005_vina_precision_frozen.py": "290ce5a13f7e481614fa1cb64930fab6"}
+HELPERS = {"20261005_vina_protocol_frozen.py": "1b9144b84406640ddfa1db50e483dac7",
+           "20261005_vina_precision_frozen.py": "7ec54afcbb319c766a958625a26de8cc"}
 
 
 def require(ok, message):
@@ -74,7 +69,6 @@ def parse_dock(stdout, output):
     return diagnostic["score"]
 
 
-# one_dock resolves parse_dock in its defining module at call time.
 P.parse_dock = parse_dock
 
 
@@ -359,7 +353,7 @@ def audited_cached(job, root, out, protocol):
     if not path.exists():
         return None
     cached = P.read_json(path)
-    # The existing auditor checks commands, receptor/input identity and interval precision.
+
     checked, _, _ = Q.audit_task(P, job, root, out, protocol, cached)
     require(checked["status"] == cached["status"] and checked["score"] == cached["score"], "Cache requires repair; do not silently change frozen results")
     require(isinstance(cached.get("artifacts"), dict) and
