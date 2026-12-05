@@ -1,5 +1,5 @@
-"""liGAN/TargetDiff 重建 (https://github.com/guanjq/targetdiff/blob/main/utils/reconstruct.py)
-License: GPL-2.0 (liGAN)。仅作 CovaGen 评测重建后端。"""
+"""liGAN/TargetDiff reconstruction (https://github.com/guanjq/targetdiff/blob/main/utils/reconstruct.py)
+License: GPL-2.0 (liGAN)."""
 import itertools
 import numpy as np
 from rdkit.Chem import AllChem as Chem

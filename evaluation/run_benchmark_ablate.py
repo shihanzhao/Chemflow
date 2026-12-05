@@ -54,8 +54,7 @@ def main():
         return
     if mode is None:
         raise SystemExit(
-            f"[fatal] 必须传 --ablate {{{','.join(ABLATE_MODES)}}}\n"
-            f"        （对照臂不用跑这个脚本 —— 主表已有 bench_700k_druglike_v2）")
+            f"[fatal] --ablate is required; choices: {','.join(ABLATE_MODES)}.")
     if mode not in ABLATE_MODES:
         raise SystemExit(f"[fatal] --ablate={mode!r} 不认识，可选 {ABLATE_MODES}")
 
@@ -63,10 +62,7 @@ def main():
     out_dir = _arg_of(rest, "--output_dir")
     if not out_dir:
         raise SystemExit(
-            "[fatal] 用这个包装器必须显式传 --output_dir。\n"
-            "        run_benchmark 的默认值是 None → 它会造一个带时间戳的目录，\n"
-            "        消融标记写不进去，三臂的结果事后分不清谁是谁。\n"
-            "        建议：/nvme/zhaosh/runs/flow_v2_spindr_10A/ablate_<mode>/")
+            '[fatal] --output_dir is required for component ablation.')
 
     marker = os.path.join(out_dir, "ABLATE_MODE.json")
     if os.path.exists(marker):
@@ -76,8 +72,7 @@ def main():
             prev = None
         if prev is not None and prev != mode:
             raise SystemExit(
-                f"[fatal] {out_dir} 已经是 ablate={prev!r} 那一臂的输出目录，"
-                f"现在要跑 ablate={mode!r} —— 换个 --output_dir。")
+                f'[fatal] Directory {out_dir} uses ablate={prev!r}; requested ablate={mode!r}. Use a separate directory.')
     if not dry:
         os.makedirs(out_dir, exist_ok=True)
         json.dump({"ablate": mode}, open(marker, "w", encoding="utf-8"))
@@ -99,9 +94,7 @@ def main():
 
         if rep["n_modules"] != want:
             raise SystemExit(
-                f"[fatal] 期望命中 {want} 个模块，实际 {rep['n_modules']} 个。"
-                f"\n  0 = 类名/结构匹配失败 → 会**静默产出与对照完全相同的模型**，"
-                f"\n      最后 Δ≈0 看起来像正常阴性结果，实则整臂白跑（§9.13 同款坑）。")
+                f"[fatal] Ablation module count mismatch: expected {want}, found {rep['n_modules']}.")
 
         if rep["zeroed"]:
             tot = rep["norm_before"]
@@ -113,10 +106,7 @@ def main():
                   f"范数合计 {tot:.4f}", flush=True)
             if tot == 0.0:
                 raise SystemExit(
-                    "[fatal] 被置零的张量**本来就全是零** —— 这个消融是空操作。"
-                    "\n  velocity_field_v2.py 里 alpha_pharm/alpha_dist/phi_* 末层都是零初始化，"
-                    "\n  所以这多半是 ckpt 加载错了（拿到未训练权重）。"
-                    "\n  参考值：flow_v2_spindr_10A 的 ‖alpha_pharm‖=2.570、‖alpha_dist‖=41.427。")
+                    '[fatal] All selected tensors were already zero; the ablation has no effect.')
 
         info = describe(model)
         print(f"[ablate]   params={info['n_params']:,}  modules={info['modules']}\n",

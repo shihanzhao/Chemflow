@@ -624,21 +624,21 @@ def compute_strain_for_sdf(sdf_file, max_iters=200):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="分子生成模型能量指标评价")
+    parser = argparse.ArgumentParser(description='Molecular energy evaluation.')
     parser.add_argument("--model_dir",   required=True,
-                        help="模型结果文件夹（含93个口袋子文件夹）")
+                        help='Model output directory containing pocket subdirectories.')
     parser.add_argument("--outdir",      default=None,
-                        help="输出目录（默认在 model_dir 下创建 energy_eval/）")
+                        help='Energy-score output directory; default: model_dir/energy_eval.')
     parser.add_argument("--box_size",    type=float, default=20.0,
-                        help="Vina 搜索盒子大小 Å（默认 20）")
+                        help='Vina search-box side length in angstroms.')
     parser.add_argument("--skip_glide", action="store_true",
-                        help="跳过 Glide SP 对接打分计算")
+                        help='Skip Glide SP docking.')
     parser.add_argument("--skip_vina",   action="store_true",
-                        help="跳过 Vina 计算")
+                        help='Skip Vina evaluation.')
     parser.add_argument("--enable_macromodel", action="store_true",
-                        help="开启 MacroModel 势能/扭转能计算（默认关闭，任务3 已由 SE 替代）")
+                        help='Enable MacroModel potential and torsional energy calculations.')
     parser.add_argument("--skip_strain", action="store_true",
-                        help="跳过 POSECHECK strain energy (SE) 计算（默认开启）")
+                        help='Skip conformational strain-energy calculation.')
     args = parser.parse_args()
 
     model_dir = os.path.expanduser(args.model_dir)
@@ -825,7 +825,7 @@ def main():
         print(f"\n  {label}")
         print(f"    有效数据: {n} / {total_mols}")
         if mean is not None:
-            print(f"    中位数 Median: {median:.4f}   (主报, §8)")
+            print(f'    Median: {median:.4f}')
             print(f"    均值 Mean:     {mean:.4f}")
             print(f"    标准差 Std:    {std:.4f}")
         else:

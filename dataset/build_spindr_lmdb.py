@@ -68,7 +68,7 @@ def main():
     ap.add_argument("--exclude_file", required=True, help="leak_filter/exclude_systems.txt")
     ap.add_argument("--out_dir", required=True)
     ap.add_argument("--pocket_cutoff_A", type=float, default=10.0)
-    ap.add_argument("--limit", type=int, default=0, help=">0 时每 split 只处理前 N 个（smoke）")
+    ap.add_argument("--limit", type=int, default=0, help='Limit.')
     a = ap.parse_args()
 
     os.makedirs(a.out_dir, exist_ok=True)
@@ -129,7 +129,7 @@ def main():
     print(f"\n[spindr] ok={n_ok}  跳过泄漏={n_skip_leak}  失败={n_fail}")
     print(f"LMDB → {lmdb_path}")
     print(f"split(train/val keys) → {split_path}  (train {len(split_keys.get('train',[]))} / val {len(split_keys.get('val',[]))})")
-    print("\n→ 先 --limit 50 smoke 跑一遍确认 ok/fail 比例正常，再去掉 --limit 全量。")
+    print("Dataset preparation complete.")
 
 
 if __name__ == "__main__":

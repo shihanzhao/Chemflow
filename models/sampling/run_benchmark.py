@@ -58,74 +58,74 @@ RDLogger.DisableLog("rdApp.*")
 
 def get_args():
     p = argparse.ArgumentParser(
-        description="CovaGen-3D-v2 Benchmark Runner（含 pocket-conditioned 采样 + RDKit 评估）"
+        description='Pocket-conditioned molecular generation and evaluation.'
     )
 
 
     p.add_argument("--ckpt", required=True,
-                   help="训练 checkpoint (.pt)，例如 /nvme/zhaosh/runs/flow_v2_full4/final_step_00700000.pt")
+                   help='Model checkpoint (.pt).')
     p.add_argument("--d_model",  type=int, default=256)
     p.add_argument("--n_layers", type=int, default=12)
     p.add_argument("--n_heads",  type=int, default=8)
     p.add_argument("--atype_mode", type=str, default="absorbing",
                    choices=["absorbing", "hard", "soft"],
-                   help="一般会被 ckpt['args']['atype_mode'] 覆盖")
+                   help='Atom-type process: absorbing (MASK), hard (categorical interpolation), or soft (target-informed interpolation for ablation).')
     p.add_argument("--use_ema", action="store_true", default=True,
-                   help="加载 EMA 权重（推荐）")
+                   help='Use EMA model weights.')
     p.add_argument("--no_ema",  dest="use_ema", action="store_false")
     p.add_argument("--device",  default="cuda:0")
 
 
     p.add_argument("--benchmark_root", required=True,
-                   help="benchmark 根目录，需含 pocket/ 和 reference_ligand/")
+                   help='Benchmark root containing pocket PDBs and reference ligand SDFs.')
     p.add_argument("--pocket_subdir",   default="pockets",
-                   help="pocket PDB 子目录名（默认 pocket）")
+                   help='Pocket PDB subdirectory; default: pockets.')
     p.add_argument("--ligand_subdir",   default="reference_ligands",
-                   help="参考配体 SDF 子目录名（默认 reference_ligand）")
+                   help='Reference ligand SDF subdirectory; default: reference_ligands.')
     p.add_argument("--pocket_suffix",   default="_pocket.pdb",
-                   help="pocket 文件后缀（用于剥离 ID）")
+                   help='Pocket filename suffix used to extract pocket IDs.')
     p.add_argument("--ligand_suffix",   default="_ligand.sdf",
-                   help="ligand 文件后缀（用于剥离 ID）")
+                   help='Ligand filename suffix used to extract pocket IDs.')
 
 
     p.add_argument("--target_valid", type=int, default=100,
-                   help="每口袋目标有效分子数（循环采样直到凑够）")
+                   help='Target valid molecule count per pocket.')
     p.add_argument("--n_per_pocket", type=int, default=20,
-                   help="每一轮采样的分子数（凑不够会继续循环）")
+                   help='Samples per pocket per sampling round.')
     p.add_argument("--batch_within_pocket", type=int, default=10,
-                   help="同一 pocket 内并行采样的 mini-batch 大小（OOM 时自动降到 1）")
+                   help='Within-pocket sampling batch size.')
     p.add_argument("--max_rounds", type=int, default=10,
-                   help="单 pocket 最多循环采样轮数（防止极端无效分子卡死）")
+                   help='Maximum sampling rounds per pocket.')
 
 
     p.add_argument("--quality_gate", action="store_true", default=False,
-                   help="开启采样器内几何拒绝采样：strain<strain_min 的分子丢弃重采")
+                   help='Enable geometric-quality filtering.')
     p.add_argument("--strain_min", type=float, default=0.5,
-                   help="geom_strain_score 阈值（[0,1]，1=干净）；< 此值的分子被门拒")
+                   help='Minimum geometry score for quality filtering; range [0, 1].')
 
     p.add_argument("--druglike_gate", action="store_true", default=False,
-                   help="开启采样器内药性拒绝采样：芳香环<require_aromatic 或 QED警报>max_alerts 的分子丢弃重采")
-    p.add_argument("--require_aromatic", type=int, default=1, help="最少芳香环数（默认 1）")
-    p.add_argument("--max_alerts", type=int, default=0, help="最多 QED 结构警报数（默认 0）")
+                   help='Enable drug-likeness filtering.')
+    p.add_argument("--require_aromatic", type=int, default=1, help='Minimum aromatic ring count.')
+    p.add_argument("--max_alerts", type=int, default=0, help='Maximum QED structural-alert count.')
 
 
     p.add_argument("--require_rings", type=int, default=0,
-                   help="最少环数（任意类型，含脂肪环）。挡无环的松散链状垃圾；0=关闭（默认，向后兼容）")
+                   help='Minimum total ring count; 0 disables this condition.')
 
 
     p.add_argument("--gate_max_tier", type=int, default=0,
-                   help="药性门退避的最大档位（0=关闭退避，默认；建议 2~3）")
+                   help='Maximum filter-relaxation tier; 0 disables relaxation.')
 
     p.add_argument("--dedup_sampling", action="store_true", default=False,
-                   help="同一 pocket 内按 canonical SMILES 去重：重复分子丢弃重采，只有唯一分子计入 target_valid")
+                   help='Deduplicate each pocket by canonical SMILES during sampling.')
     p.add_argument("--early_stop_rounds", type=int, default=0,
-                   help="连续 N 轮无新唯一分子则停止本 pocket（0=关）。防 mode-collapse 口袋空转烧算力")
+                   help='Consecutive rounds without new unique molecules before early stopping or filter relaxation; 0 disables.')
     p.add_argument("--short_bond_A", type=float, default=1.15,
-                   help="超短键判据 (Å)，与 TD-9 / reward_functions 口径一致")
+                   help='Short-bond distance threshold in angstroms.')
     p.add_argument("--clash_A", type=float, default=0.9,
-                   help="非键 clash 判据 (Å)，与 TD-9 / reward_functions 口径一致")
+                   help='Nonbonded clash distance threshold in angstroms.')
     p.add_argument("--max_ring_max", type=int, default=8,
-                   help="最大环(SSSR)上限：> 此值判为巨环垃圾被拒（药物罕见 >8 元环）；0=关闭环门")
+                   help='Maximum SSSR ring size; 0 disables this condition.')
 
 
     p.add_argument("--n_steps",    type=int, default=50)
@@ -133,80 +133,73 @@ def get_args():
     p.add_argument("--sigma_init", type=float, default=1.0)
     p.add_argument("--sigma_min",  type=float, default=1e-4)
     p.add_argument("--pocket_cutoff_A", type=float, default=10.0,
-                   help="按最近 ligand 原子距离裁 pocket，匹配训练 LMDB；0=不裁")
+                   help='Pocket cutoff radius in angstroms; 0 disables the cutoff.')
 
 
     p.add_argument("--n_atoms_mode", default="gt",
                    choices=["gt", "fixed", "uniform", "pocket"],
-                   help="gt: 用参考配体的真实重原子数（**需要答案**，新靶点用不了）；"
-                        "fixed: 用 --n_atoms_fixed；uniform: [min,max] 均匀采样（无信息）；"
-                        "pocket: 按 p(N_L|N_P) 条件分布采样（**不需要参考配体**，需 --n_atoms_prior）")
+                   help='Atom count: gt uses the reference ligand; fixed uses --n_atoms_fixed; uniform samples the bounds; pocket requires --n_atoms_prior.')
 
 
     p.add_argument("--n_atoms_prior", type=str, default=None,
-                   help="build_natoms_prior.py 产出的 .npz；--n_atoms_mode pocket 时必需")
+                   help='Conditional atom-count prior (.npz) for pocket mode.')
     p.add_argument("--n_atoms_fixed", type=int, default=24)
     p.add_argument("--n_atoms_min",   type=int, default=8)
     p.add_argument("--n_atoms_max",   type=int, default=48,
-                   help="硬上限，防 pairwise bond tensor OOM")
+                   help='Maximum ligand atom count.')
 
 
     p.add_argument("--pocket_radius", type=float, default=0.0,
-                   help="若 > 0，先以参考配体几何中心为圆心切 radius Å 内残基；"
-                        "默认 0 = 不切，仅靠 collate runtime cap=500，匹配训练行为")
+                   help='Residue-selection radius around the reference-ligand centroid in angstroms; 0 disables.')
     p.add_argument("--pocket_max_atoms", type=int, default=POCKET_MAX_ATOMS,
-                   help=f"pocket 原子上限（默认 {POCKET_MAX_ATOMS}，匹配 collate_atomspace 行为）")
+                   help=f'Maximum pocket atoms; default: {POCKET_MAX_ATOMS}.')
 
 
     p.add_argument("--vina_exe", default=None,
-                   help="AutoDock Vina 可执行文件路径，例如 /nvme/zhaosh/vina/vina_1.2.7_linux_x86_64；"
-                        "不指定则跳过 docking")
+                   help='Vina executable path; omit to disable docking evaluation.')
     p.add_argument("--vina_box_size", type=float, default=25.0,
-                   help="Vina docking box 边长 (Å)")
+                   help='Vina box side length in angstroms.')
     p.add_argument("--vina_timeout", type=int, default=60,
-                   help="单分子 Vina 超时 (秒)")
+                   help='Vina timeout per molecule in seconds.')
     p.add_argument("--vina_mmff_relax", action="store_true", default=True,
-                   help="Vina 前做约束 MMFF 弛豫（默认开启，改善局部应变）")
+                   help='Apply constrained MMFF relaxation before Vina evaluation.')
     p.add_argument("--no_vina_mmff_relax", dest="vina_mmff_relax", action="store_false")
     p.add_argument("--vina_dock", action="store_true", default=False,
-                   help="用 Vina Dock（完整对接搜索，与 .156 evaluate_molecules 同口径）替代 score_only；"
-                        "默认 off=score_only。Dock 慢很多，记得抬 --vina_timeout，box 建议 20 对齐 .156")
+                   help='Run Vina docking instead of score-only evaluation.')
     p.add_argument("--vina_exhaustiveness", type=int, default=8,
-                   help="Vina Dock 搜索强度（与 .156 一致默认 8）")
+                   help='Vina docking exhaustiveness.')
     p.add_argument("--obabel_exe", default="obabel",
-                   help="OpenBabel 可执行文件路径")
+                   help='Open Babel executable path.')
 
 
     p.add_argument("--tanimoto_threshold", type=float, default=0.4,
-                   help="Tanimoto 命中阈值")
+                   help='Tanimoto similarity threshold for a hit.')
 
 
     p.add_argument("--output_dir", default=None,
-                   help="输出目录；默认 <benchmark_root>/results/run_<timestamp>")
+                   help='Output directory.')
     p.add_argument("--resume", action="store_true",
-                   help="续跑：已存在且 >= target_valid 的 pocket 跳过采样，仍重算指标")
+                   help='Resume an existing run.')
     p.add_argument("--limit_pockets", type=int, default=0,
-                   help="只评估前 N 个 pocket（0 = 全部），调试 / 抽样用")
+                   help='Maximum pockets to process; 0 processes all pockets.')
     p.add_argument("--shuffle_pockets", action="store_true",
-                   help="评估前打乱 pocket 顺序（配合 limit_pockets 做随机抽样）")
+                   help='Shuffle pockets before evaluation.')
     p.add_argument("--shard", default="1/1",
-                   help='多 GPU 并行：形如 "1/3" "2/3" "3/3"，i 从 1 起。'
-                        '不同 shard 跑不交集 pocket，log/csv 也分文件名')
+                   help='One-based pocket shard i/N; for example, 1/3.')
 
 
     p.add_argument("--save_traj", type=str, default=None,
-                   help="导出一条真实采样轨迹到该目录（Fig.1 的 t=0→1 分子演化）")
+                   help='Output directory for sampling-trajectory snapshots.')
     p.add_argument("--traj_ts", type=str, default="0,0.25,0.5,0.75,1.0",
-                   help="导出的时间点，逗号分隔，范围 [0,1]")
+                   help='Comma-separated trajectory times in [0, 1].')
     p.add_argument("--traj_row", type=int, default=0,
-                   help="导出 batch 中第几个分子的轨迹")
+                   help='Zero-based sample index for trajectory export.')
     p.add_argument("--reconstruct_mode", default="model",
                    choices=["model", "rdkit"],
-                   help="model: 用模型预测的 bond（旧路径，validity 低）；"
-                        "rdkit: 丢掉模型 bond，用 rdDetermineBonds 重建（推荐）")
+                   help='model: predicted bonds; rdkit: coordinate-based bond reconstruction.')
     p.add_argument("--seed", type=int, default=42)
     p.add_argument("--dry_run", action="store_true",
-                   help="只跑 1 个 pocket、不写 SDF/PDB；smoke 用")
+                   help='Process one pocket without writing SDF or PDB files.')
 
     return p.parse_args()
 
@@ -905,9 +898,7 @@ def main():
 
         if _natoms_prior["pocket_max"] and _natoms_prior["pocket_max"] != args.pocket_max_atoms:
             raise SystemExit(
-                f"先验拟合用的 pocket cap={_natoms_prior['pocket_max']}，"
-                f"本次推理是 {args.pocket_max_atoms} —— 口径不一致，N_P 查表会错。"
-                f"请用同样的 --pocket_max_atoms 重跑，或重建先验。")
+                f"Atom-count prior pocket cap ({_natoms_prior['pocket_max']}) differs from the sampling cap ({args.pocket_max_atoms}).")
     logger.info(f"vina_exe       : {args.vina_exe or '(关闭)'}")
 
 
@@ -991,9 +982,7 @@ def main():
         if (args.n_atoms_mode == "gt" and gt_n_atoms is not None
                 and not (args.n_atoms_min <= gt_n_atoms <= args.n_atoms_max)):
             logger.warning(
-                f"  ⚠ gt 原子数 {gt_n_atoms} 超出 [{args.n_atoms_min},{args.n_atoms_max}]，"
-                f"实际会按 {max(args.n_atoms_min, min(args.n_atoms_max, gt_n_atoms))} 生成 "
-                f"—— 本 pocket 的 gt 并未真正生效。建议 --n_atoms_min 6 --n_atoms_max 60")
+                f'Reference atom count {gt_n_atoms} is outside [{args.n_atoms_min}, {args.n_atoms_max}]; using {max(args.n_atoms_min, min(args.n_atoms_max, gt_n_atoms))}.')
 
 
         valid_mols: List[Chem.Mol] = []

@@ -211,9 +211,9 @@ def load_generated(gen_root: str, strip_salts: bool, use_inchikey: bool):
 
 
 def main():
-    ap = argparse.ArgumentParser(description="门控后分子/片段 vs Enamine 参考库")
+    ap = argparse.ArgumentParser(description='Molecule and fragment similarity to an inventory library.')
     ap.add_argument("--gen_root", required=True)
-    ap.add_argument("--ref", required=True, help="参考库 .smi/.csv/.tsv/.sdf（可 .gz）")
+    ap.add_argument("--ref", required=True, help='Reference molecules in SMI, CSV, TSV or SDF format; gzip supported.')
     ap.add_argument("--out_dir", required=True)
     ap.add_argument("--ref_smiles_col", type=int, default=0)
     ap.add_argument("--ref_id_col", type=int, default=1)
@@ -225,39 +225,26 @@ def main():
     ap.add_argument("--no_strip_salts", action="store_true")
     ap.add_argument("--use_inchikey", action="store_true")
     ap.add_argument("--scaffold", action="store_true",
-                    help="整分子的 Murcko 骨架命中（要对每个参考分子算骨架，慢）")
+                    help='Compare whole-molecule Murcko scaffolds.')
     ap.add_argument("--fragments", action="store_true",
-                    help="BRICS 片段级比较 —— 参考库是砌块时**必开**")
+                    help='Enable BRICS fragment-level comparison.')
     ap.add_argument("--frag_min_heavy", type=int, default=5)
     ap.add_argument("--rank_by", default="path_tanimoto",
                     choices=["path_tversky", "path_tanimoto", "ecfp4_tversky", "ecfp4_tanimoto"],
-                    help="片段排序用哪个指标。**默认 path_tanimoto**（Enamine 官方 API 口径）。"
-                         "⚠ 不要用 path_tversky 排序 —— 它在真实规模上动态范围被压扁，"
-                         "理由和实测数字见文件头「2026-09-15 真实数据推翻了默认口径」。")
+                    help='Fragment-ranking metric; default: path_tanimoto.')
     ap.add_argument("--tversky_a", type=float, default=1.0)
     ap.add_argument("--tversky_b", type=float, default=0.0)
     ap.add_argument("--min_onbits_path", type=int, default=25,
-                    help="pathFP on-bit 下界（排序用 path_* 时生效）。pathFP 位数约为 ECFP4 的 3–4 倍："
-                         "苯 ECFP4 3 / path 12，哌嗪 6 / 22，吡啶 9 / 31 —— 所以阈值不能共用。")
+                    help='Minimum path-fingerprint bit count for path-based ranking.')
     ap.add_argument("--min_onbits", type=int, default=8,
-                    help="片段 ECFP4 on-bit 少于这个数就标 low_info=1 —— 它的 Tversky 虚高不可信"
-                         "（苯只有 3 个位，对吡啶能刷到 1.000）。只标记不过滤。")
+                    help='ECFP4 bit-count threshold for the low_info label; does not filter fragments.')
     ap.add_argument("--substruct", action="store_true",
-                    help="做真子结构匹配（pattern-FP 无假阴性预筛 + HasSubstructMatch），"
-                         "产出**客观标签**而不是又一个有争议的度量。"
-                         "实测 3500 片段 × 110 万砌块 ≈ **1 小时**（pattern FP 另 1 分钟，内存 <0.5GB）—— "
-                         "比早先纸面外推的 2.6 小时便宜得多，因为 pattern FP 预筛通过率只有 ~2%。"
-                         "默认找**最贴合**（重原子数最接近）的那个砌块并给出 substruct_coverage。")
+                    help='Enable substructure matching with pattern-fingerprint screening; select the closest heavy-atom count among matches.')
     ap.add_argument("--substruct_fast", action="store_true",
-                    help="配合 --substruct：命中第一个就停（≈0.1 小时），但记下的砌块是随意的、"
-                         "substruct_coverage 没有意义。只在赶时间时用。")
+                    help='Stop at the first substructure match instead of selecting the closest heavy-atom count.')
     ap.add_argument("--progress", type=int, default=1_000_000)
     ap.add_argument("--frag_shard", default="",
-                    help="片段分片并行，格式 i/N（如 0/8）。把 3536 个片段按 i::N 切开，"
-                         "**每个分片独立跑全库**，互不依赖，跑完用 merge_shards.py 合并。"
-                         "⚠ 本脚本是**纯 CPU 单线程**（RDKit C++），GPU 用不上；"
-                         "想用满机器就开 N 个进程，N ≈ 空闲核数。"
-                         "分片模式下**跳过整分子级**（那张表在砌块参考库下本来就不该用）。")
+                    help='Zero-based fragment shard i/N. Each CPU process scans the full reference library; whole-molecule comparison is skipped.')
     args = ap.parse_args()
 
     os.makedirs(args.out_dir, exist_ok=True)
@@ -337,8 +324,7 @@ def main():
         if args.substruct:
             mode = "命中即停(fast)" if args.substruct_fast else "找最贴合的砌块"
             est = (0.1 if args.substruct_fast else 1.0) * (len(frags) / 3500.0)
-            print(f"      --substruct 已开（{mode}）：110 万量级参考库预计额外 ~{est:.1f} 小时"
-                  f"（实测外推，非纸面估算）", flush=True)
+            print(f'Substructure search: {mode}; estimated additional time: {est:.1f} hours.', flush=True)
 
 
     n_frags_all = len(frags)
@@ -539,7 +525,7 @@ def main():
         "gen_root": args.gen_root, "ref": args.ref,
         "fingerprint": f"Morgan r={args.radius} nBits={args.n_bits} (ECFP{2*args.radius})",
         "identity_key": "InChIKey" if args.use_inchikey else "canonical SMILES",
-        "fingerprints": "ECFP4 (Morgan r=2) + pathFP (RDKitFP, Enamine 官方口径)",
+        "fingerprints": 'ECFP4 (Morgan radius 2) and RDKit path fingerprints',
         "fragment_rank_by": args.rank_by,
         "tversky": {"alpha": TA, "beta": TB},
         "n_gen_raw": n_read, "n_gen_unique": len(gen), "n_gen_unparsable": n_bad,
@@ -586,7 +572,7 @@ def main():
     if args.fragments and frags:
         f = summary["fragment_level"]
         print(f"\n【片段级】{f['n_unique']} 个唯一 BRICS 片段，排序依据 **{args.rank_by}**")
-        print("  （四个指标各自独立取最近邻，可放心换列重排）")
+        print('Nearest neighbors are computed independently for each similarity metric.')
         for m in METRICS:
             q = f[f"nn_{m}"]
             mark = " ←排序" if m == args.rank_by else ""
@@ -596,32 +582,30 @@ def main():
         print("  排序指标各阈值占比： " + "  ".join(f"≥{k}:{v*100:.0f}%"
                                               for k, v in rq["frac_ge"].items()))
         if f["n_brics_failed_mols"]:
-            print(f"  ⚠ BRICS 拆解抛异常的分子：{f['n_brics_failed_mols']} 个（这些被少拆了）")
+            print(f"BRICS decomposition failures: {f['n_brics_failed_mols']} molecules.")
         print(f"  库里已有该片段: {f['n_exact_hit']} / {f['n_unique']}")
         _topk = sorted(frags, key=lambda d: -d["nn"][args.rank_by]["s"])[:max(0, args.top_n)]
         _tl = sum(d["low_info"] for d in _topk)
-        print(f"  ⚠ low_info（on-bit<{args.min_onbits}，Tversky 虚高不可信）: "
-              f"{f['n_low_info']} / {f['n_unique']}，其中落在 top{len(_topk)} 里的有 {_tl} 个")
+        print(f"Low-information fragments (on-bits < {args.min_onbits}): {f['n_low_info']} / {f['n_unique']}; top {len(_topk)}: {_tl}.")
         if args.substruct:
             sb = f["substructure"]
             print(f"\n  【客观标签 · 子结构】是某砌块的真子结构: {sb['n_hit']} / {f['n_unique']}")
-            print(f"    其中 coverage≥0.9（砌块几乎就是该片段本身，可直接买）: {sb['n_cov_ge_0.9']}")
+            print(f"Substructure coverage >= 0.9: {sb['n_cov_ge_0.9']}")
             print(f"        coverage≥0.7                                  : {sb['n_cov_ge_0.7']}")
-            print(f"        coverage<0.5（只是大砌块的一小块，信息量低）    : {sb['n_cov_lt_0.5']}")
+            print(f"Substructure coverage < 0.5: {sb['n_cov_lt_0.5']}")
     if summary["molecule_level"]:
         m = summary["molecule_level"]["nn_ecfp4_tanimoto"]
         print(f"\n【整分子级 · 参考】ECFP4 Tanimoto 中位 {m['median']:.3f}  max {m['max']:.3f}")
-        print("  ⚠ 参考库若是砌块（<20 重原子），这一行是跨尺寸比较，排的是尺寸不是化学，别用。")
+        print('Whole-molecule similarity is size-dependent when the reference library contains small building blocks.')
     print("=" * 66)
     if args.frag_shard:
-        print(f"\n⚠ 这是分片 {args.frag_shard} 的**局部**结果，上面的中位数/占比都只统计了"
-              f"本分片的 {len(frags)} 个片段，不能当结论看。")
-        print(f"  等 {shard_n} 个分片全跑完后合并：")
-        print(f"    python tools/merge_shards.py --shards <{shard_n} 个分片目录> --out <合并目录>")
+        print(f'Shard {args.frag_shard}: statistics cover {len(frags)} fragments in this shard.')
+        print(f'Total shards: {shard_n}')
+        print(f'Combine fragment results after all {shard_n} shards complete.')
         print(f"  本分片产出 → {os.path.join(args.out_dir, 'fragments.csv')}")
     else:
         tgt = "top_fragments.csv" if args.fragments else "top_similar.csv"
-        print(f"\n主交付物 → {os.path.join(args.out_dir, tgt)}")
+        print(f'Output: {os.path.join(args.out_dir, tgt)}')
 
 
 if __name__ == "__main__":

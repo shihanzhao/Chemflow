@@ -31,7 +31,7 @@ if [[ "$PILOT_POCKETS" -gt 0 ]]; then
   OUT=/nvme/zhaosh/runs/chemprior_ablation_gated_10A_pilot${PILOT_POCKETS}
   LIMIT_ARG="--limit_pockets $PILOT_POCKETS"
   echo "### 试点模式：只跑前 $PILOT_POCKETS 个口袋 → $OUT"
-  echo "### 试点 n 太小、出不了统计显著性，只看 Δ 的量级"
+  echo "### Pilot sampling enabled"
 else
   OUT=/nvme/zhaosh/runs/chemprior_ablation_gated_10A
   LIMIT_ARG=""
@@ -48,9 +48,9 @@ if [[ ! -f "$NOCHEM" ]]; then
   N=$(echo "$LOG" | grep -oP '置零 \K[0-9]+' || echo 0)
   if [[ "$N" == "0" ]]; then
     echo ""
-    echo "!!! 致命：置零了 0 个张量 —— ablate_chemprior.py 的命名匹配对不上这个 ckpt。"
-    echo "!!! 这样跑出来的 noChem 和 withChem 完全相同，Δ≈0 是假阴性，不是真结果。"
-    echo "!!! 先跑 inspect_chemprior.py 看参数实际叫什么，改匹配规则后再来。"
+    echo "Error: no checkpoint tensors matched the ablation."
+    echo "No ablation was applied."
+    echo "Check checkpoint parameter names."
     rm -f "$NOCHEM"
     exit 1
   fi
@@ -93,6 +93,4 @@ python "$CODE/optdiffusion/agg_chemprior_ablation.py" \
 
 echo ""
 echo "完成：$OUT/chemprior_ablation_gated.md"
-echo "对照 §1.29 的门前结果（clean-700k / 6Å / 无门）："
-echo "  Tanimoto 0.338 vs 0.318, Δ=+0.020 (+6.4%), 配对 t=6.56, 75/93 口袋更优"
-echo "若门后 Δ 明显缩水 → 门与先验功能重叠，措辞需调整（见脚本开头注释）。"
+echo "Paired results: $OUT/chemprior_ablation_gated.md"

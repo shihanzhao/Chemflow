@@ -17,9 +17,9 @@
     {
       "supplied_file": "evaluate_molecules.py",
       "path": "evaluation/evaluate_molecules.py",
-      "sha256": "fd61c92dc43b41329bb06945db76923566ef31ba02ac39ed2faaedaa880954dc",
-      "bytes": 28873,
-      "action": "comments_cleaned",
+      "sha256": "78bc9ebdddb2b2eb355b12385ca8516111535c759b5a322f2c806cca8e738600",
+      "bytes": 28798,
+      "action": "documentation_updated",
       "original_sha256": "be52d28c61502f381acd8964561b4da0f2766de57c30c2b21eedee7f5e4521c9"
     },
     {
@@ -33,7 +33,7 @@
   ],
   "energy_se_dependency": {
     "path": "evaluation/strain_energy_eval.py",
-    "sha256": "0dd6542bd0a91baea246a5f33877119f6af2802ff128d7636727735823aad28f",
+    "sha256": "7c3c089c04de80b70da7dee6dcbcd96f89c62ae4c9317190e596b8d025f320d8",
     "matches_downloaded_server_code": false,
     "original_sha256": "aff8ceca42145d486dbf978f1a53e39db290285cb2099642796c6a528c827298"
   }

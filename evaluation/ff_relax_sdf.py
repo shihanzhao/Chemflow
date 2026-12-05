@@ -60,7 +60,7 @@ def main():
     out_root = os.path.abspath(args.out_root)
     for f in files:
         if os.path.abspath(os.path.dirname(os.path.dirname(f))) == out_root:
-            sys.exit("[fatal] --out_root 就是输入所在目录, 会覆盖源数据。换一个输出目录。")
+            sys.exit('[fatal] Input and output directories must differ.')
 
 
     by_pocket = defaultdict(list)
@@ -98,19 +98,18 @@ def main():
         merged.close()
         on_disk = len(glob.glob(os.path.join(od, "mol_*.sdf")))
         if on_disk != k:
-            sys.exit(f"[fatal] {pocket}: 写了 {k} 个分子但磁盘上只有 {on_disk} 个 mol_*.sdf — "
-                     f"文件名撞了。这正是 2026-09-11 修掉的那个静默丢数, 不要忽略。")
+            sys.exit(f'[fatal] {pocket}: wrote {k} molecules but found {on_disk} output SDF files.')
 
     m = lambda x: float(np.mean(x)) if x else float("nan")
     print(f"[relax] 读入分子 {n_read}, 写出分子 {n_written}, 其中成功弛豫 {n_relaxed}")
     print(f"  超短键<1.15Å 占比  {m(s0):.3f} → {m(s1):.3f}")
     print(f"  MMFF ΔE median     {np.median(des) if des else float('nan'):.1f} kcal/mol")
     print(f"  输出: {out_root}/<pocket>/mol_NNN.sdf + generated_mols.sdf")
-    print(f"  scp 到 .156, 用 evaluate_molecules.py --model_dir 指这个 out_root 重跑")
+    print(f'Energy evaluation: python evaluation/evaluate_molecules.py --model_dir <output_directory>')
 
 
     if n_written != n_read:
-        sys.exit(f"[fatal] 读入 {n_read} 个分子但只写出 {n_written} 个 — 不要拿这个目录去算任何指标。")
+        sys.exit(f'[fatal] Molecule count mismatch: read {n_read}, wrote {n_written}.')
     print(f"[ok] 读入 == 写出 == {n_read}")
 
 

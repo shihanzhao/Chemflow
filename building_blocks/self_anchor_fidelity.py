@@ -108,7 +108,7 @@ def judge(out_mol, ref_xyz, ref_nums, bonds, arom, tol):
 
 
 def main():
-    ap = argparse.ArgumentParser(description="阶段 2a 保真率（基准 = spec）")
+    ap = argparse.ArgumentParser(description='Evaluate fixed-core preservation.')
     ap.add_argument("--run_dir", required=True)
     ap.add_argument("--spec", required=True)
     ap.add_argument("--out_csv", default="")
@@ -120,9 +120,9 @@ def main():
     with io.open(args.spec, encoding="utf-8") as fh:
         spec = json.load(fh)
     if spec.get("spec_version") != 1:
-        raise SystemExit(f"[fatal] spec_version={spec.get('spec_version')!r}，本版只认 1")
+        raise SystemExit(f"[fatal] Unsupported spec_version={spec.get('spec_version')!r}; expected 1.")
     if spec.get("coord_space") != "real":
-        raise SystemExit(f"[fatal] coord_space={spec.get('coord_space')!r}，本版只认 'real'")
+        raise SystemExit(f"[fatal] Unsupported coord_space={spec.get('coord_space')!r}; expected real.")
 
     rows = []
     agg = {"n_mol": 0, "intact": 0, "pair": 0, "bond_same": 0,
@@ -148,9 +148,7 @@ def main():
         arom = entry.get("anchor_aromatic")
         if bonds is None or arom is None:
             raise SystemExit(
-                f"[fatal] spec 的口袋 {pid} 缺 anchor_bonds / anchor_aromatic —— "
-                f"这是旧版 make_anchor_spec 产出的 spec，重新生成一份再判决。"
-                f"（缺了只能算就位率，等于只测最容易过的那一条）")
+                f'[fatal] Pocket {pid}: missing anchor_bonds or anchor_aromatic in the specification.')
 
         per = []
         for m in mols:
@@ -203,12 +201,12 @@ def main():
             print(f"  芳香保持率      {agg['arom_kept']/agg['arom_ref']:.4f}")
         print(f"  平均跨界键数    {agg['cross']/agg['n_mol']:.2f}")
         print(f"  片段完整率      {agg['intact']/agg['n_mol']:.4f}")
-        print(f"  \U0001f7e2 完整锚定分子绝对数  {agg['intact']}   ← 判决用这个")
+        print(f"Molecules preserving all anchor fragments: {agg['intact']}")
     else:
-        print("\n\U0001f534 一个分子都没读到 —— 不是 0 分，是这轮没产出或目录不对，先查 status 列")
+        print('No molecules were read. Check the input directory and status column.')
     miss = [r["pocket"] for r in rows if r["status"] != "ok"]
     if miss:
-        print(f"  ⚠ 无产出口袋 {len(miss)} 个：{miss}")
+        print(f'Pockets without products: {len(miss)}; IDs: {miss}')
 
     out_csv = args.out_csv or os.path.join(args.run_dir, "self_fidelity.csv")
     cols = ["pocket", "status", "k", "n_mol", "n_unreadable", "就位率", "全就位分子比例",

@@ -93,8 +93,7 @@ def compute_pocket_pharm(atom_idx: torch.Tensor,
 def init_chem_prior_matrix(n_pharm: int = N_PHARM) -> "torch.Tensor":
 
     raise NotImplementedError(
-        "init_chem_prior_matrix() 已废弃：这是死的 6x6 矩阵。"
-        "真实 M 为 velocity_field_v2._M_INIT (7x7)。详见本函数 docstring。"
+        'init_chem_prior_matrix() is unavailable. Use velocity_field_v2._M_INIT (7x7).'
     )
 
 

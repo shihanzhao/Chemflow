@@ -35,12 +35,9 @@ def import_picker(training_dir: str):
             return pick_brics_fragments
         except Exception as e:
             raise SystemExit(
-                f"[fatal] 找到了 {d}/optdiffusion 但 import 失败：{e}\n"
-                f"        （anchor_sample 依赖 torch/rdkit/run_benchmark，"
-                f"请在 covagen 环境里跑）")
+                f'[fatal] Could not import optdiffusion from {d}: {e}. Install the model dependencies.')
     raise SystemExit(
-        "[fatal] 找不到 optdiffusion 包，用 --training_dir 指定 training/ 目录。\n"
-        "        已试过：" + " | ".join(tried))
+        '[fatal] optdiffusion not found. Set --training_dir. Searched: ' + " | ".join(tried))
 
 
 def read_pocket_mols(pocket_dir: str):
@@ -115,19 +112,18 @@ def iface_local(mol, idxs, anchored_set):
 
 
 def main():
-    ap = argparse.ArgumentParser(description="造锚定规格 json（阶段 2a 自锚重生成）")
-    ap.add_argument("--run_dir", required=True, help="已有产出目录，含 <pocket_id>/")
-    ap.add_argument("--out", required=True, help="输出 spec json")
-    ap.add_argument("--out_csv", default="", help="台账 csv，默认与 --out 同名 .csv")
+    ap = argparse.ArgumentParser(description='Prepare fixed-core anchor specifications.')
+    ap.add_argument("--run_dir", required=True, help='Generated-molecule directory with pocket subdirectories.')
+    ap.add_argument("--out", required=True, help='Output file path.')
+    ap.add_argument("--out_csv", default="", help='Summary CSV path; defaults to the specification basename.')
     ap.add_argument("--n_frags", type=int, default=2)
     ap.add_argument("--frag_min_atoms", type=int, default=5)
-    ap.add_argument("--frag_max_atoms", type=int, default=0, help="0 = 不限")
+    ap.add_argument("--frag_max_atoms", type=int, default=0, help='Maximum fragment atom count; 0 disables the upper limit.')
     ap.add_argument("--which", default="largest", choices=["largest", "smallest"])
     ap.add_argument("--pick_mode", default="first_ok", choices=["first_ok", "index"],
-                    help="first_ok=按顺序扫到第一个能造出锚的分子（默认）；"
-                         "index=只用 --pick_index 指定的那一个")
+                    help='first_ok: first eligible molecule; index: molecule selected by --pick_index.')
     ap.add_argument("--pick_index", type=int, default=0,
-                    help="--pick_mode index 时用第几个可用分子（确定性）")
+                    help='Zero-based molecule index for --pick_mode index.')
     ap.add_argument("--training_dir", default="")
     ap.add_argument("--limit_pockets", type=int, default=0)
     args = ap.parse_args()
@@ -140,8 +136,7 @@ def main():
         raise SystemExit("[fatal] --pick_index 不能为负")
     if args.pick_mode == "first_ok" and args.pick_index != 0:
         raise SystemExit(
-            "[fatal] --pick_mode first_ok 会自己扫分子，--pick_index 不会生效。"
-            "要指定分子请一并传 --pick_mode index。")
+            '[fatal] --pick_index requires --pick_mode index.')
 
     pick_brics_fragments = import_picker(args.training_dir)
 
@@ -198,7 +193,7 @@ def main():
             break
         if picks is None:
             rows.append({"pocket": pid, "status": "no_frags",
-                         "reason": f"试了 {len(cand)} 个分子都拆不出：{last_err}",
+                         "reason": f'No eligible anchors among {len(cand)} molecules: {last_err}',
                          "src_file": srcfile, "n_read": len(mols), "n_unreadable": n_bad,
                          "src_index": "", "k": "", "n_frags": "", "frag_sizes": "",
                          "n_heavy": ok[0][1].GetNumHeavyAtoms(), "cover": "", "smiles": ""})
@@ -234,7 +229,7 @@ def main():
             continue
         if all(not f["iface_local"] for f in frags):
             rows.append({"pocket": pid, "status": "no_iface",
-                         "reason": "全部片段都没有对外连接，开排斥后接不上",
+                         "reason": 'No external attachment sites in selected fragments.',
                          "src_file": srcfile, "n_read": len(mols), "n_unreadable": n_bad,
                          "src_index": src_i, "k": len(flat), "n_frags": len(picks),
                          "frag_sizes": "|".join(str(len(p)) for p in picks),
@@ -261,8 +256,7 @@ def main():
     print(f"[2/3] 造出 {n_ok} / {len(rows)} 个口袋的锚", flush=True)
     if n_ok == 0:
         raise SystemExit(
-            "[fatal] 一个口袋都没造出来 —— 不产出空 spec（跑起来会得到 0 结果却不报错）。"
-            "看 csv 的 status 列定位原因。")
+            '[fatal] No anchor specifications were generated. See the CSV status column.')
 
     spec = {"spec_version": 1, "coord_space": "real",
             "source_run_dir": os.path.abspath(args.run_dir),
@@ -289,7 +283,7 @@ def main():
     for r in rows:
         if r["status"] != "ok":
             bad[r["status"]] = bad.get(r["status"], 0) + 1
-    print(f"[3/3] spec → {args.out}\n      台账 → {out_csv}")
+    print(f'[3/3] Specification: {args.out}; summary: {out_csv}')
     print(f"      k: min {min(ks)} / 中位 {sorted(ks)[len(ks)//2]} / max {max(ks)}")
     print(f"      锚覆盖分子原子的比例: 中位 {sorted(cov)[len(cov)//2]:.3f} "
           f"(min {min(cov):.3f} / max {max(cov):.3f})")
@@ -297,7 +291,7 @@ def main():
         print(f"      跳过：{bad}")
 
     if max(cov) >= 0.999:
-        print("      ⚠ 有口袋覆盖率=1.0（锚=整分子，无自由原子），下游会拒绝它")
+        print('Full-molecule anchors leave no free atoms and are rejected during sampling.')
 
 
 if __name__ == "__main__":

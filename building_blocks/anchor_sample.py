@@ -34,8 +34,7 @@ _SPEC: Optional[dict] = None
 
 def pick_brics_fragment(*a, **kw):
     raise RuntimeError(
-        "🔴 pick_brics_fragment 已改名为 pick_brics_fragments，返回值也从 List[int] "
-        "变成 List[List[int]]（多锚）。旧名在此硬报错，防止语义漂移导致的静默回归。")
+        'Use pick_brics_fragments(); returns List[List[int]].')
 
 
 def brics_atom_components(mol: Chem.Mol) -> List[List[int]]:
@@ -52,7 +51,7 @@ def brics_atom_components(mol: Chem.Mol) -> List[List[int]]:
 
     if not bidx:
         raise RuntimeError(
-            f"参考配体无可切的 BRICS 键（{len(heavy)} 个重原子），锚定整分子无意义 —— 跳过该口袋")
+            f'No BRICS bonds in reference ligand ({len(heavy)} heavy atoms).')
     broken = Chem.FragmentOnBonds(mol, sorted(set(bidx)), addDummies=False)
     frags = Chem.GetMolFrags(broken, asMols=False)
 
@@ -70,8 +69,7 @@ def pick_brics_fragments(mol: Chem.Mol, min_atoms: int, which: str,
         cand = [c for c in cand if len(c) <= max_atoms]
     if len(cand) < n_frags:
         raise RuntimeError(
-            f"满足 min_atoms={min_atoms} / max_atoms={max_atoms or 'inf'} 的 BRICS 片段只有 "
-            f"{len(cand)} 个，少于 n_frags={n_frags}（各片段重原子数={sizes}）—— 跳过该口袋")
+            f"Insufficient BRICS fragments: min_atoms={min_atoms}, max_atoms={max_atoms or 'inf'}, found={len(cand)}, required={n_frags}, sizes={sizes}.")
     cand.sort(key=len, reverse=True)
     picks = cand[:n_frags] if which == "largest" else cand[-n_frags:]
 
@@ -80,10 +78,10 @@ def pick_brics_fragments(mol: Chem.Mol, min_atoms: int, which: str,
     for p in picks:
         union |= set(p)
     if len(union) != sum(len(p) for p in picks):
-        raise RuntimeError("🔴 选中片段之间有重复原子 —— BRICS 拆分不应产生重叠")
+        raise RuntimeError('Selected BRICS fragments contain overlapping atoms.')
     if len(union) == len(heavy):
         raise RuntimeError(
-            f"选中片段并集就是整个分子（{len(heavy)} 个重原子全部入选），无自由原子 —— 跳过该口袋")
+            f'All {len(heavy)} heavy atoms are anchored; no free atoms remain.')
     return picks
 
 
@@ -121,8 +119,7 @@ def build_anchor(ref_mol: Chem.Mol, ref_centroid: torch.Tensor,
                 break
     if not iface_local:
         raise RuntimeError(
-            "锚定片段在参考配体中没有任何对外连接（接口位为空）—— "
-            "开启排斥后分子将无法与锚定片段相连，拒绝该口袋")
+            'Anchor fragments have no external attachment sites.')
 
     if not torch.isfinite(xyz).all():
         raise RuntimeError("锚定坐标含 NaN/Inf")
@@ -150,7 +147,7 @@ def pocket_id_from_path(pdb_path) -> str:
     for suf in ("_pocket.pdb", ".pdb"):
         if b.endswith(suf):
             return b[: -len(suf)]
-    raise RuntimeError(f"\U0001f534 认不出口袋 id：{b!r}（期望 <id>_pocket.pdb）")
+    raise RuntimeError(f'Invalid pocket filename: {b!r}; expected <id>_pocket.pdb.')
 
 
 def build_anchor_from_spec(entry: dict, ref_centroid: torch.Tensor,
@@ -158,20 +155,20 @@ def build_anchor_from_spec(entry: dict, ref_centroid: torch.Tensor,
 
     frags = entry.get("frags")
     if not frags:
-        raise RuntimeError(f"\U0001f534 spec 中口袋 {pid} 的 frags 为空")
+        raise RuntimeError(f'Pocket {pid} has no anchor fragments.')
 
     xyz_rows, atype, iface, bounds = [], [], [], []
     n_other, off = 0, 0
     for fi, fr in enumerate(frags):
         els, xs = fr.get("elements"), fr.get("xyz")
         if not els or not xs:
-            raise RuntimeError(f"\U0001f534 {pid} 第 {fi} 块缺 elements 或 xyz")
+            raise RuntimeError(f'Pocket {pid}, fragment {fi}: missing elements or xyz.')
         if len(els) != len(xs):
             raise RuntimeError(
-                f"\U0001f534 {pid} 第 {fi} 块 elements({len(els)}) 与 xyz({len(xs)}) 不等长")
+                f'Pocket {pid}, fragment {fi}: elements ({len(els)}) and xyz ({len(xs)}) lengths differ.')
         for sym, p in zip(els, xs):
             if len(p) != 3:
-                raise RuntimeError(f"\U0001f534 {pid} 第 {fi} 块有非三维坐标：{p!r}")
+                raise RuntimeError(f'Pocket {pid}, fragment {fi}: invalid 3D coordinate {p!r}.')
             xyz_rows.append([float(v) for v in p])
             atype.append(_SYM2IDX.get(sym, _OTHER_IDX))
             if sym not in _SYM2IDX:
@@ -179,27 +176,26 @@ def build_anchor_from_spec(entry: dict, ref_centroid: torch.Tensor,
         for li in fr.get("iface_local", []):
             if not (0 <= int(li) < len(els)):
                 raise RuntimeError(
-                    f"\U0001f534 {pid} 第 {fi} 块 iface_local={li} 越界（该块 {len(els)} 个原子）")
+                    f'Pocket {pid}, fragment {fi}: interface index {li} outside {len(els)} atoms.')
             iface.append(off + int(li))
         bounds.append((off, off + len(els)))
         off += len(els)
 
     if not iface:
         raise RuntimeError(
-            f"\U0001f534 {pid} 的接口位为空 —— 开排斥后自由原子无法与锚相连，拒绝该口袋")
+            f'Pocket {pid} has no attachment sites.')
 
     xyz = torch.tensor(xyz_rows, dtype=torch.float32) - ref_centroid.view(1, 3)
     if not torch.isfinite(xyz).all():
-        raise RuntimeError(f"\U0001f534 {pid} 锚定坐标含 NaN/Inf")
+        raise RuntimeError(f'Pocket {pid} has non-finite anchor coordinates.')
     atype_t = torch.tensor(atype, dtype=torch.long)
     if bool((atype_t >= N_ATOM_TYPES).any()):
-        raise RuntimeError(f"\U0001f534 {pid} 锚定原子类型越界")
+        raise RuntimeError(f'Pocket {pid} has invalid anchor atom types.')
 
     rmax = float(xyz.norm(dim=-1).max().item())
     if rmax > 60.0:
         raise RuntimeError(
-            f"\U0001f534 {pid} 去质心后锚定原子最远 {rmax:.1f} A —— "
-            f"spec 里的坐标多半不是真实空间（coord_space 写错？）")
+            f'Pocket {pid}: maximum centered anchor distance is {rmax:.1f} A; check coordinate space.')
 
     smi = ".".join(str(fr.get("smiles", "?")) for fr in frags)
     return {"ref_idx": [], "xyz": xyz, "atype": atype_t, "k": len(atype),
@@ -213,10 +209,10 @@ def load_spec(path: str) -> dict:
     with io.open(path, encoding="utf-8") as fh:
         sp = json.load(fh)
     if sp.get("spec_version") != 1:
-        raise SystemExit(f"[fatal] spec_version={sp.get('spec_version')!r}，本版只认 1")
+        raise SystemExit(f"[fatal] Unsupported spec_version={sp.get('spec_version')!r}; expected 1.")
     if sp.get("coord_space") != "real":
         raise SystemExit(
-            f"[fatal] coord_space={sp.get('coord_space')!r}，本版只认 'real'（真实空间）")
+            f"[fatal] Unsupported coord_space={sp.get('coord_space')!r}; expected real.")
     pk = sp.get("pockets")
     if not isinstance(pk, dict) or not pk:
         raise SystemExit("[fatal] spec 里没有 pockets，或不是字典")
@@ -277,7 +273,7 @@ def sample_anchored(model, pocket_b1, Nl_list, n_steps, solver, sigma_init,
 
     if k >= min(Nl_list):
         raise RuntimeError(
-            f"🔴 锚定原子数 k={k} >= 最小配体原子数 {min(Nl_list)}，无自由原子可生成")
+            f'Anchor count {k} is not smaller than the minimum ligand atom count {min(Nl_list)}.')
 
     pocket = {kk: v.expand(B, *v.shape[1:]).contiguous() for kk, v in pocket_b1.items()}
 
@@ -296,7 +292,7 @@ def sample_anchored(model, pocket_b1, Nl_list, n_steps, solver, sigma_init,
     iface_mask = torch.zeros(k, dtype=torch.bool, device=device)
     iface_mask[torch.tensor(anchor["iface"], dtype=torch.long, device=device)] = True
     if do_repel and bool(iface_mask.all()):
-        raise RuntimeError("🔴 全部锚定原子都是接口位 → 排斥是空操作，配置有误")
+        raise RuntimeError('All anchor atoms are attachment sites; no repulsion targets remain.')
 
     state_idx = torch.full((B, Nl_max), MASK_IDX, dtype=torch.long, device=device)
     state_idx.masked_fill_(~mask_l, 0)
@@ -387,15 +383,15 @@ def sample_anchored(model, pocket_b1, Nl_list, n_steps, solver, sigma_init,
 
 
     if not torch.equal(state_idx[:, sl], a_typ):
-        raise RuntimeError("🔴 锚定原子类型在采样中被改写 —— 采样器行为与代码假设不符")
+        raise RuntimeError('Anchor atom types changed during sampling.')
     dmax = float((x_xyz[:, sl] - a_xyz).abs().max().item())
     if dmax != 0.0:
-        raise RuntimeError(f"🔴 锚定坐标未被完全覆盖，最大偏差 {dmax:.3e}")
+        raise RuntimeError(f'Anchor coordinates changed; maximum deviation {dmax:.3e}.')
     if not torch.isfinite(x_xyz).all():
-        raise RuntimeError("🔴 坐标出现 NaN/Inf（排斥的退化方向分支？）")
+        raise RuntimeError('Non-finite coordinates encountered.')
     if int((row_N - k).min().item()) > 0:
         if first_unmask_step is None:
-            raise RuntimeError("🔴 全程 0 次解掩事件 —— 解掩调度被锚定打死")
+            raise RuntimeError('No atom-unmasking events occurred during sampling.')
         expected_first = next(j for j in range(n_steps) if bool(
             (min(j / n_steps + dt, 1.0) * (row_N - k).float()).round().gt(0).any()))
         if first_unmask_step != expected_first:
@@ -435,8 +431,7 @@ def install(anchor_which: str, anchor_min_atoms: int, strip_h: bool,
             entry = _SPEC["pockets"].get(pid)
             if entry is None:
                 raise RuntimeError(
-                    f"\U0001f534 spec 里没有口袋 {pid} —— 跳过该口袋"
-                    f"（spec 共 {len(_SPEC['pockets'])} 个）")
+                    f"Pocket {pid} is absent from the specification ({len(_SPEC['pockets'])} pockets).")
             _ANCHOR = build_anchor_from_spec(entry, ref_centroid, pid)
         else:
             m = Chem.RemoveHs(Chem.Mol(ref_mol)) if strip_h else ref_mol
@@ -445,7 +440,7 @@ def install(anchor_which: str, anchor_min_atoms: int, strip_h: bool,
         print(f"  [anchor] k={_ANCHOR['k']}  n_frags={_ANCHOR['n_frags']}"
               f"  sizes={_ANCHOR['frag_sizes']}  iface={_ANCHOR['iface']}  "
               f"frag={_ANCHOR['smiles'] or '?'}"
-              + (f"  ⚠ {_ANCHOR['n_other']} 个元素落入 Other" if _ANCHOR["n_other"] else ""),
+              + (f"; Other-category atoms: {_ANCHOR['n_other']}" if _ANCHOR["n_other"] else ""),
               flush=True)
         _STATS.append({"pdb": str(pdb_path), "k": _ANCHOR["k"],
                        "n_frags": _ANCHOR["n_frags"], "frag_sizes": _ANCHOR["frag_sizes"],
@@ -459,11 +454,11 @@ def install(anchor_which: str, anchor_min_atoms: int, strip_h: bool,
     def sample_patched(model, fm, pocket_b1, Nl_list, n_steps, solver,
                        sigma_init, device, traj_cfg=None):
         if _ANCHOR is None:
-            raise RuntimeError("🔴 sample_for_pocket 在锚未就位时被调用")
+            raise RuntimeError('Anchor context is required before sample_for_pocket.')
         if fm.atype_mode != "absorbing":
-            raise RuntimeError(f"🔴 锚定采样器只支持 absorbing，当前 {fm.atype_mode}")
+            raise RuntimeError(f'Anchored sampling requires absorbing mode; received {fm.atype_mode}.')
         if traj_cfg is not None:
-            print("  [anchor] ⚠ 锚定采样器不支持轨迹导出，traj_cfg 被忽略", flush=True)
+            print('[anchor] Trajectory export is unavailable for anchored sampling; ignoring traj_cfg.', flush=True)
         out, st = sample_anchored(model, pocket_b1, Nl_list, n_steps, solver,
                                   sigma_init, device, _ANCHOR,
                                   repel_margin, repel_iters)
@@ -476,8 +471,7 @@ def install(anchor_which: str, anchor_min_atoms: int, strip_h: bool,
 
     RB.build_pocket_batch_from_pdb = build_patched
     RB.sample_for_pocket = sample_patched
-    print(f"[anchor] 已 patch build_pocket_batch_from_pdb / sample_for_pocket"
-          f"  repel_margin={repel_margin} iters={repel_iters}", flush=True)
+    print(f'[anchor] Sampling enabled: repel_margin={repel_margin}, iterations={repel_iters}', flush=True)
 
 
 def _pop_flags(argv):
@@ -536,8 +530,7 @@ def _pop_flags(argv):
         raise SystemExit("[fatal] --anchor_n_frags 至少为 1")
     if spec_path and seen_brics:
         raise SystemExit(
-            f"[fatal] --anchor_spec 与 {sorted(seen_brics)} 互斥：传了 spec 就不做 BRICS 构锚，"
-            f"那几个参数不会生效。删掉它们，或改用 BRICS 路径。")
+            f'[fatal] --anchor_spec cannot be combined with BRICS options: {sorted(seen_brics)}.')
     if spec_path and not os.path.isfile(spec_path):
         raise SystemExit(f"[fatal] --anchor_spec 指向的文件不存在：{spec_path}")
     return which, min_atoms, strip_h, margin, iters, max_atoms, n_frags, spec_path, rest
@@ -565,8 +558,7 @@ def main():
     out_dir = _arg_of(rest, "--output_dir")
     if not out_dir:
         raise SystemExit(
-            "[fatal] 必须显式传 --output_dir。run_benchmark 默认 None 会造带时间戳的\n"
-            "        目录，ANCHOR_MODE.json 落不进真正的结果目录，事后分不清哪批是锚定产出。")
+            '[fatal] --output_dir is required for anchored sampling.')
     os.makedirs(out_dir, exist_ok=True)
     spec = {"anchor_source": "ref_brics", "anchor_which": which,
             "anchor_min_atoms": min_atoms, "strip_h": strip_h,
@@ -590,9 +582,7 @@ def main():
             diff = {kk: (prev.get(kk), spec[kk]) for kk in spec if prev.get(kk) != spec[kk]}
             if diff:
                 raise SystemExit(
-                    f"[fatal] {out_dir} 已是另一套锚定配置的输出目录，改了 {diff}。\n"
-                    f"        混在同一目录会让两套配置的分子进同一张 results_summary，"
-                    f"且不报任何错。换个 --output_dir。")
+                    f'[fatal] Output directory {out_dir} contains a different anchor configuration; changed fields: {diff}.')
     with open(marker, "w", encoding="utf-8") as fh:
         json.dump({**spec, "argv": sys.argv}, fh, ensure_ascii=False, indent=2)
 
@@ -608,8 +598,7 @@ def main():
         with open(os.path.join(out_dir, "anchor_report.json"), "w", encoding="utf-8") as fh:
             json.dump(_STATS, fh, ensure_ascii=False, indent=2)
         tot = sum(s["push"] for s in _STATS)
-        print(f"[anchor] 锚定台账（{len(_STATS)} 个口袋，累计推动 {tot} 次）"
-              f"→ {out_dir}/anchor_report.json", flush=True)
+        print(f'[anchor] Pockets: {len(_STATS)}; displacement steps: {tot}; report: {out_dir}/anchor_report.json', flush=True)
 
 
 if __name__ == "__main__":

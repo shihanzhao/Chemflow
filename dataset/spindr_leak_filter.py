@@ -55,11 +55,11 @@ def write_fasta(pdb_glob_dirs, fasta_path, tag, sysid_from_name):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--benchmark_pockets", required=True, help="93 benchmark 口袋 PDB 目录")
-    ap.add_argument("--spindr_root", required=True, help="SPINDR 根目录（含 train/ val/ 解压后子目录）")
+    ap.add_argument("--benchmark_pockets", required=True, help='Benchmark pocket PDB directory.')
+    ap.add_argument("--spindr_root", required=True, help='SPINDR root containing extracted train and val directories.')
     ap.add_argument("--spindr_splits", nargs="+", default=["train", "val"])
-    ap.add_argument("--min_seq_id", type=float, default=0.95, help="判'同一蛋白'的序列同一性下限")
-    ap.add_argument("--min_aln_len", type=int, default=20, help="比对长度下限，过滤虚假短命中")
+    ap.add_argument("--min_seq_id", type=float, default=0.95, help='Minimum sequence identity for protein-overlap detection.')
+    ap.add_argument("--min_aln_len", type=int, default=20, help='Minimum alignment length.')
     ap.add_argument("--out_dir", default=None)
     ap.add_argument("--mmseqs", default="mmseqs")
     a = ap.parse_args()
@@ -128,9 +128,9 @@ def main():
 
     print(f"\nSPINDR 系统总数: {len(spindr_sysids)}")
     print(f"判为'与 benchmark 同一蛋白'要排除: {len(exclude)} 个  → {excl_path}")
-    print(f"审计表（谁撞谁）: {matches_path}")
+    print(f'Sequence-alignment results: {matches_path}')
     print(f"保留可用于训练的 SPINDR 系统: {len(spindr_sysids) - len(exclude)}")
-    print("\n→ 人工抽查 matches.tsv 几行确认判得对，再进 build_spindr_lmdb（用 exclude_systems.txt 跳过）。")
+    print('Use exclude_systems.txt when preparing the SPINDR LMDB.')
 
 
 if __name__ == "__main__":

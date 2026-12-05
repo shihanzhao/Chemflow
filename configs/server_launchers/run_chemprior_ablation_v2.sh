@@ -48,8 +48,8 @@ LIMIT=$([[ "$PILOT" -gt 0 ]] && echo "--limit_pockets $PILOT" || echo "")
 LEGACY=$RUNS/chemprior_abl_v2_full93
 if [[ "$GATE" == "new" && "$NATOMS" == "pocket" && "$PILOT" -eq 0 \
       && ! -d "$OUT" && -d "$LEGACY" ]]; then
-  echo "### [兼容] 用旧目录 $LEGACY（= 新门 + pocket + 全量，加开关之前跑的）"
-  echo "###        想归位就： mv $LEGACY $OUT"
+  echo "### [兼容] 用旧目录 $LEGACY (new filter, pocket atom-count mode)"
+  echo "### Output directory: $OUT"
   OUT=$LEGACY
 fi
 NOCHEM="$OUT/spindr10A_700k_noChem.pt"
@@ -102,7 +102,7 @@ case "$CMD" in
       pf="$OUT/$tag.pid"; lg="$OUT/$tag.log"; st="未启动"
       if [[ -f "$pf" ]] && kill -0 "$(cat "$pf")" 2>/dev/null; then st="运行中 pid=$(cat "$pf")"
       elif [[ -f "$OUT/$tag/results_summary.csv" ]]; then st="已完成"
-      elif [[ -f "$pf" ]]; then st="**已退出但没有 csv —— 看日志**"; fi
+      elif [[ -f "$pf" ]]; then st="Exited without a summary CSV"; fi
       n=$( (find "$OUT/$tag" -mindepth 2 -maxdepth 2 -name generated_mols.sdf 2>/dev/null || true) | wc -l)
       echo "[$tag] $st   已出分子的口袋 $n   日志 $lg"
       [[ -f "$lg" ]] && tail -n 1 "$lg" | sed 's/^/      /'
@@ -112,7 +112,7 @@ case "$CMD" in
   report)
     for tag in withChem noChem; do
       [[ -f "$OUT/$tag/results_summary.csv" ]] || {
-        echo "!!! $tag 还没有 results_summary.csv，两臂都跑完再来"; exit 1; }
+        echo "Error: $tag/results_summary.csv is missing; both runs must complete before reporting."; exit 1; }
     done
     activate
 
@@ -131,10 +131,10 @@ print(f"[核对] withChem 口袋 {len(A)}（有产出 {len(Aok)}）  "
 print(f"[核对] 有产出的交集 {len(Aok & Bok)}；"
       f"只 withChem 有 {sorted(Aok - Bok)[:5]}；只 noChem 有 {sorted(Bok - Aok)[:5]}")
 if Aok != Bok:
-    print("  ⚠ **两臂有产出的口袋集合不同** —— 配对统计只在交集上才有效。")
-    print("    这本身也是一条消融结果：化学先验影响了覆盖率，要单独报，别混进 Δ 里。")
+    print("Paired statistics use the intersection of productive pockets.")
+    print("Productive pocket counts are reported separately.")
 else:
-    print("  ✔ 两臂口袋集合一致，可以做配对。")
+    print("   两臂口袋集合一致，可以做配对。")
 CHK
     python "$CODE/optdiffusion/agg_chemprior_ablation.py" \
       "$OUT/withChem/results_summary.csv" \
@@ -143,13 +143,7 @@ CHK
     echo ""
     echo "完成：$OUT/chemprior_ablation_v2.md"
     echo ""
-    echo "判读："
-    echo "  * Δ 的**方向和量级**先看，显著性其次（93 个配对口袋，配对 t 有意义）。"
-    echo "  * Δ 小 → 第一嫌疑人是 alpha_pharm 本来就弱（2.570 vs clean-700k 的 12.229），"
-    echo "    不是'别的模块吸收了先验'。要区分得再拿 clean-700k 同门跑一臂。"
-    echo "  * Tanimoto 是次要指标：参考分子质量是额外变量，且我们没拿这批晶体训练。"
-    echo "    主指标建议用口袋药效团互补性（tools/pocket_fidelity_stratified.py），"
-    echo "    那才是化学先验机制上该影响的东西 —— 两臂的分子都在 $OUT 下，随时可算。"
+    echo "Paired evaluation report: $OUT/chemprior_ablation_v2.md"
     exit 0 ;;
 
   stop)
@@ -181,7 +175,7 @@ CHK
     if [[ -n "$orph" ]]; then
       echo ""
       echo "[孤儿] 还有进程在写 $OUT ：$orph"
-      echo "[孤儿] 这通常是上一轮没停干净（pid 文件被覆盖了）。一并杀掉："
+      echo "Stopping remaining processes associated with this output directory."
       kill $orph 2>/dev/null || true
       sleep 2
       for pp in $orph; do kill -9 "$pp" 2>/dev/null || true; done
@@ -189,8 +183,7 @@ CHK
     fi
     echo ""
     echo "确认卡上干净了： /usr/bin/nvidia-smi --query-compute-apps=pid,used_memory --format=csv"
-    echo "⚠ 停掉之后那两个目录里的分子是**半成品**，重跑前先删："
-    echo "    rm -rf $OUT/withChem $OUT/noChem      （noChem ckpt 在 $OUT 下，会保留）"
+    echo "Stopped runs may contain partial outputs: $OUT/withChem and $OUT/noChem"
     exit 0 ;;
 
   start) ;;
@@ -216,11 +209,11 @@ mkdir -p "$OUT"
 TODO=()
 for tag in withChem noChem; do
   if [[ -f "$OUT/$tag/results_summary.csv" ]]; then
-    echo "### [$tag] 已有 results_summary.csv，跳过（要重跑先 mv 走这个目录）"
+    echo "### [$tag] 已有 results_summary.csv，跳过"
   else
     if [[ -d "$OUT/$tag" ]]; then
-      echo "### [$tag] 目录存在但没有 csv（上次没跑完）→ 整个重跑。"
-      echo "###   gated 跑**不能 resume**（gate_tier 会记成 0），是覆盖式重来不是续跑。"
+      echo "### [$tag] Output directory exists without a summary CSV; restarting."
+      echo "### Restarting this filtered run; filter-tier state is not restored."
     fi
     TODO+=("$tag")
   fi
@@ -242,12 +235,12 @@ if [[ ! -f "$NOCHEM" ]]; then
   N=$(sed -n 's/.*置零 \([0-9][0-9]*\).*/\1/p' <<<"$LOG" | head -1)
   if [[ "${N:-0}" == "0" ]]; then
     echo ""
-    echo "!!! 致命：置零了 0 个张量 —— ablate_chemprior.py 的命名匹配对不上这个 ckpt。"
-    echo "!!! 这样两臂完全相同，Δ≈0 是**假阴性不是真结果**。"
-    echo "!!! 先跑 inspect_chemprior.py 看参数实际叫什么，改匹配规则后再来。"
+    echo "Error: no checkpoint tensors matched the ablation."
+    echo "No ablation was applied."
+    echo "Check checkpoint parameter names."
     rm -f "$NOCHEM"; exit 1
   fi
-  echo "=== 已置零 $N 个张量 ✔ ==="
+  echo "=== 已置零 $N 个张量  ==="
 else
   echo "### 复用已有 noChem ckpt：$NOCHEM"
 fi
@@ -265,11 +258,11 @@ else
   IFS=',' read -ra CAND <<< "$GPU_POOL"
   for g in "${CAND[@]}"; do
     [[ ${#PICK[@]} -lt "$NEED" ]] || break
-    if gpu_free "$g"; then PICK+=("$g"); echo "  GPU $g 空闲 ✔"; else echo "  GPU $g 占用，跳过"; fi
+    if gpu_free "$g"; then PICK+=("$g"); echo "  GPU $g 空闲 "; else echo "  GPU $g 占用，跳过"; fi
   done
   [[ ${#PICK[@]} -eq "$NEED" ]] || {
     echo "!!! 只找到 ${#PICK[@]} 张空卡，需要 $NEED 张。"
-    echo "!!!   若上面报了 NVML mismatch 说明是误判，手工指派：GPUS=2,3 bash $SELF"
+    echo "GPU query failed or insufficient GPUs available. Optional explicit assignment: GPUS=2,3 bash $SELF"
     exit 1; }
 fi
 
@@ -295,23 +288,22 @@ echo ""; sleep 8
 echo "### 启动自检"
 for tag in "${TODO[@]}"; do
   if [[ -f "$OUT/$tag.pid" ]] && kill -0 "$(cat "$OUT/$tag.pid")" 2>/dev/null; then
-    echo "  [$tag] 存活 ✔ pid=$(cat "$OUT/$tag.pid")"
+    echo "  [$tag] 存活  pid=$(cat "$OUT/$tag.pid")"
   elif [[ -f "$OUT/$tag/results_summary.csv" ]]; then
-    echo "  [$tag] 已完成 ✔"
+    echo "  [$tag] 已完成 "
   else
-    echo "  [$tag] **没起来** —— 日志末尾："
+    echo "  [$tag] Worker unavailable; recent log:"
     tail -n 15 "$OUT/$tag.log" 2>/dev/null | sed 's/^/      /' || echo "      （没有日志）"
   fi
 done
 
 cat <<EOF
 
-后台跑着，可以断 SSH。
+Background jobs started.
 
   看进度   bash $SELF status
   卡上确认 /usr/bin/nvidia-smi --query-compute-apps=pid,used_memory --format=csv
   出配对表 bash $SELF report        （两臂都完成后）
   全停     bash $SELF stop
-           ⚠ 别用 pkill -f '...__worker' —— 那只杀 bash 外壳，
-             python 子进程会变孤儿继续跑并继续写同一个输出目录。
+  Stop managed workers and their child processes with the stop command.
 EOF

@@ -15,12 +15,12 @@ def pocket_dir_from_fn(protein_filename: str) -> str:
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--lmdb", required=True, help="现有全量 LMDB 路径")
+    ap.add_argument("--lmdb", required=True, help='Input LMDB path.')
     ap.add_argument("--benchmark_dir", required=True,
-                    help="benchmark pocket 目录 (含 *_pocket.pdb)")
-    ap.add_argument("--out", required=True, help="输出 clean_split.pt 路径")
+                    help='Generated-molecule directory with pocket subdirectories.')
+    ap.add_argument("--out", required=True, help='Output file path.')
     ap.add_argument("--n_val", type=int, default=30,
-                    help="从 train 留出几个 pocket 当 validation")
+                    help='N val.')
     ap.add_argument("--seed", type=int, default=42)
     args = ap.parse_args()
 
@@ -77,7 +77,7 @@ def main():
     assert len(set(val_indices) & set(test_indices)) == 0, "val/test 重叠!"
     assert len(train_indices) + len(val_indices) + len(test_indices) == n_total, \
         f"条目总数不匹配: {len(train_indices)}+{len(val_indices)}+{len(test_indices)} != {n_total}"
-    print(f"[split] ✓ train/val/test 两两不相交, 总数校验通过")
+    print(f"[split]  train/val/test 两两不相交, 总数校验通过")
 
     print(f"\n[split] 最终划分:")
     print(f"  train: {len(train_indices)} 条 / {len(train_pockets)} pocket")

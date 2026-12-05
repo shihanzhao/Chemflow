@@ -23,7 +23,7 @@ fi
 
 for f in tools/mol_chem_profile.py tools/gate_variant_sweep.py; do
   [[ -f "$CODE/$f" ]] || {
-    echo "!!! 致命：$CODE/$f 不存在。先在本地 scp 过来："
+    echo "Error: required script not found: $CODE/$f"
     echo "    scp .\\tools\\$(basename "$f") zhaosh@175.185.16.66:$CODE/tools/"
     exit 1; }
 done
@@ -57,7 +57,7 @@ echo "### A 组(gt)     : $GT_DIR   → $NG 个口袋有 generated_mols.sdf"
 echo "### B 组(pocket) : $PK_DIR   → $NP 个口袋有 generated_mols.sdf"
 [[ "$NG" -gt 0 && "$NP" -gt 0 ]] || {
   echo "!!! 有一组一个 generated_mols.sdf 都没有，目录选错了。"; exit 1; }
-[[ "$NG" -eq "$NP" ]] || echo "  [注意] 两组口袋数不等（$NG vs $NP）；下面会按**交集**对齐再比。"
+[[ "$NG" -eq "$NP" ]] || echo "  [注意] 两组口袋数不等（$NG vs $NP）；comparison uses the pocket intersection."
 
 
 for d in "$GT_DIR" "$PK_DIR"; do
@@ -70,12 +70,12 @@ print(",".join(sorted(v for v in vals if v)) or "unknown")
 PY
 )
   if [[ "$g" == *on* && "${ALLOW_GATED:-0}" != "1" ]]; then
-    echo "!!! $d 是**开着药性门**跑的（druglike_gate=$g）。"
-    echo "!!! 重放开门跑的结果会得到假性高通过率 —— 这批分子已经被门筛过一遍了。"
+    echo "!!! $d has drug-likeness filtering enabled（druglike_gate=$g）。"
+    echo "Input molecules have already passed drug-likeness filtering."
     echo "!!! 确实要看：ALLOW_GATED=1 bash $0"
     exit 1
   fi
-  echo "### $(basename "$d") 门状态：druglike_gate=$g ✔"
+  echo "### $(basename "$d") 门状态：druglike_gate=$g "
 done
 
 
@@ -85,7 +85,7 @@ for cand in "$BENCH/reference_ligands" "$BENCH/reference_ligand"; do
 done
 [[ -n "$REF" ]] || {
   echo "!!! 找不到参考配体目录（试过 $BENCH/reference_ligand{s,}）。"
-  echo "!!! REFERENCE(crystal) 是选门的天花板行，缺了这一行整个判读失效，所以这里硬停。"
+  echo "Reference ligand structures are required for this analysis."
   ls -d "$BENCH"/* 2>/dev/null; exit 1; }
 echo "### 参考配体   : $REF   → $(ls "$REF"/*_ligand.sdf 2>/dev/null | wc -l) 个"
 
@@ -122,7 +122,7 @@ n_ref = sum(1 for r in out if r["model"] == "REFERENCE(crystal)")
 print(f"[ok] {len(rows)} → {len(out)} 行；其中晶体配体 {n_ref} 个（应等于交集口袋数）")
 if n_ref != len(keep):
     print(f"  [注意] 晶体配体只有 {n_ref} 个但交集有 {len(keep)} 个口袋 —— "
-          f"有口袋在 reference_ligands 里没有对应 *_ligand.sdf，天花板行会偏乐观")
+          f"Some matched pockets have no reference ligand SDF.")
 PY
 
 
@@ -132,7 +132,7 @@ python tools/gate_variant_sweep.py \
 
 
 echo ""
-echo "============ 结论：老门 vs 新门的**整条退避梯**（A/B 两组）============"
+echo "============ Filter-tier comparison ============"
 python - "$OUT/gate_variants_ab.csv" <<'PY'
 import csv, sys
 rows = list(csv.DictReader(open(sys.argv[1], encoding="utf-8")))
@@ -146,12 +146,8 @@ have = {r["variant"] for r in rows}
 miss = [v for _, v in WANT if v not in have]
 if miss:
     raise SystemExit(
-        f"!!! gate_variants_ab.csv 里没有这些口径：{miss}\n"
-        f"    服务器上的 tools/gate_variant_sweep.py 是旧版本（缺 ring>=1 & alerts<=4 那一条）。\n"
-        f"    scp .\\tools\\gate_variant_sweep.py "
-        f"zhaosh@175.185.16.66:/nvme/zhaosh/code/CovaGen-main/tools/\n"
-        f"    现有的：{sorted(have)}")
-print("  %-14s%-22s%9s%10s%9s%10s" % ("档", "模型", "通过率", "全灭口袋", "ΔQED", "芳香过门"))
+        f"Missing filter variants: {miss}. Available variants: {sorted(have)}")
+print("  %-14s%-22s%9s%10s%9s%10s" % ("档", "模型", "通过率", "Zero-output pockets", "ΔQED", "芳香过门"))
 for label, v in WANT:
     for r in (x for x in rows if x["variant"] == v):
         print("  %-14s%-22s%9s%10s%9s%10s" % (
@@ -171,16 +167,8 @@ for m in sorted({r["model"] for r in rows}):
 if bad:
     raise SystemExit("!!! 退避梯非单调，判据定义有问题：\n" +
                      "\n".join(f"    {m}: {['%.4f' % x for x in s]}" for m, s in bad))
-print("  [自检] 退避梯单调不降 ✔")
-print("怎么读：")
-print("  * 真实的 dg_pass_rate 落在 **档0 与 档3 之间** —— 好口袋停在档0，")
-print("    难口袋会被退避推到档2/档3。档0 那行是**下界**，不是上界。")
-print("  * natoms_gt / natoms_pocket 两行的差 = 原子数先验在化学质量上付的代价。")
-print("    先验组 alerts 中位 2（gt 是 1），分布整体右移，越过 alerts<=2 的比例更高；")
-print("    具体差多少以这张表为准，别先编叙事。")
-print("  * REFERENCE(crystal) 是天花板：门连晶体配体都拦，模型再努力也没用。")
-print("  * 『全灭口袋』比通过率更重要 —— 主表里 n 掉下去是它造成的，不是通过率。")
-print("  ⚠ 这里测的是**分子级**判据，测不到「哪个口袋会退到第几档」。")
+print("  [自检] 退避梯单调不降 ")
+print("Post-generation filter statistics; per-pocket online relaxation tiers are not inferred.")
 PY
 
 echo ""

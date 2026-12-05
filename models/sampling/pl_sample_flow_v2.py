@@ -293,8 +293,7 @@ def _sample_absorbing_with_mask(
             si = min(range(n_steps), key=lambda s: abs(s / n_steps - tt))
 
             if si in snap_map:
-                print(f"[traj] ⚠ t={tt} 与 t={snap_map[si]} 都落在 step {si}"
-                      f"（n_steps={n_steps}），t={tt} 被丢弃")
+                print(f'[traj] Times {tt} and {snap_map[si]} map to step {si} with n_steps={n_steps}; skipping t={tt}.')
             snap_map.setdefault(si, tt)
 
     for i in range(n_steps):
@@ -534,7 +533,7 @@ def _snap_x1_final(cfg, x_xyz, state_idx, bond_idx, mask_l, mask_idx):
         n_written += 1
     msg = f"[traj] t=1.00  x1_pred(终态) 导出 {n_written}/{len(rows)} 行 → {cfg['out_dir']}"
     if n_leftover:
-        msg += f"  ⚠ 其中 {n_leftover} 行终态仍有 MASK 原子"
+        msg += f'; rows containing MASK atoms: {n_leftover}'
     print(msg)
 
 
@@ -606,11 +605,11 @@ def main() -> None:
     ap.add_argument("--solver",     type=str,   default="heun", choices=["euler", "heun"])
 
     ap.add_argument("--save_traj", type=str, default=None,
-                    help="导出采样轨迹快照到该目录（用于画 Fig.1 的 t=0→1 分子演化）")
+                    help='Output directory for sampling-trajectory snapshots.')
     ap.add_argument("--traj_ts", type=str, default="0,0.25,0.5,0.75,1.0",
-                    help="要导出的时间点，逗号分隔，范围 [0,1]")
+                    help='Comma-separated trajectory times in [0, 1].')
     ap.add_argument("--traj_row", type=int, default=0,
-                    help="导出 batch 中第几个分子的轨迹（默认第 0 个）")
+                    help='Zero-based sample index for trajectory export.')
     ap.add_argument("--sigma_init", type=float, default=1.0)
     ap.add_argument("--sigma_min",  type=float, default=1e-4)
 

@@ -88,11 +88,11 @@ def mols_from(sdf_paths):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--benchmark_dir", required=True, help="含每口袋子目录的采样根目录")
-    ap.add_argument("--out_dir", required=True, help="输出 CSV 目录")
+    ap.add_argument("--benchmark_dir", required=True, help='Generated-molecule directory with pocket subdirectories.')
+    ap.add_argument("--out_dir", required=True, help='Output directory.')
     ap.add_argument("--sdf_name", default="generated_mols.sdf")
     ap.add_argument("--max_iters", type=int, default=200)
-    ap.add_argument("--per_mol", action="store_true", help="额外写逐分子 SE (供与 vina/Glide 按分子合并)")
+    ap.add_argument("--per_mol", action="store_true", help='Write per-molecule strain-energy results.')
     args = ap.parse_args()
 
     os.makedirs(args.out_dir, exist_ok=True)
@@ -151,7 +151,7 @@ def main():
     print(f"  分子 {g['n_raw']}  ->  median {g['median']:.2f}  |  iter-3σ mean {g['mean_3sigma']:.2f} "
           f"± {g['std_3sigma']:.2f}  (drop {g['drop_pct']:.1f}%)")
     print(f"[out] {pp}\n[out] {gp}" + (f"\n[out] {mp}" if args.per_mol else ""))
-    print("\n报数: SE 重尾, paper 主报 median; per-pocket-mean 口径用 per_pocket.csv 跨口袋平均。")
+    print('Global SE median is reported above. Per-pocket statistics are saved in per_pocket.csv.')
 
 
 if __name__ == "__main__":

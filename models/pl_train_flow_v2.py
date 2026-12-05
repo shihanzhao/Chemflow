@@ -128,7 +128,7 @@ def main():
     ap.add_argument("--data_dir",   required=True)
     ap.add_argument("--save_path",  required=True)
     ap.add_argument("--pocket_cutoff_A", type=float, default=10.0,
-                    help="口袋裁剪半径Å（统一标准 10Å，工作进展 §9；改值会用新 LMDB 文件名重建）")
+                    help='Pocket cutoff radius in angstroms; 0 disables the cutoff.')
     ap.add_argument("--output_dir", required=True)
     ap.add_argument("--resume",     type=str, default=None)
     ap.add_argument("--d_model",  type=int, default=256)
@@ -156,9 +156,7 @@ def main():
     ap.add_argument("--source_sigma", type=float, default=1.0)
     ap.add_argument("--atype_mode", type=str, default="absorbing",
                     choices=["absorbing", "hard", "soft"],
-                    help="absorbing: DFM with MASK token (default, recommended). "
-                         "hard: sample atype_t from categorical interp. "
-                         "soft: legacy buggy mode that leaks GT — only for ablations.")
+                    help='Atom-type process: absorbing (MASK), hard (categorical interpolation), or soft (target-informed interpolation for ablation).')
     ap.add_argument("--reinit_atype_proj", action="store_true",
                     help="when resuming, re-init atype_proj from scratch instead of expanding")
     ap.add_argument("--log_interval",  type=int, default=50)
@@ -168,13 +166,13 @@ def main():
     ap.add_argument("--no_amp",   dest="use_amp", action="store_false")
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--clean_split", type=str, default=None,
-                    help="clean_split_v2.pt 路径: 排除 benchmark pocket，只用 train 索引训练")
+                    help='CrossDocked split file containing train and validation indices.')
     ap.add_argument("--spindr_lmdb", type=str, default=None,
-                    help="§1.36 SPINDR LMDB 路径；传了就 ConcatDataset 拼到 CrossDocked 后")
+                    help='SPINDR LMDB to combine with CrossDocked.')
     ap.add_argument("--spindr_split", type=str, default=None,
-                    help="§1.36 spindr_split.pt（含 train/val 整数 key）；与 --spindr_lmdb 配套")
+                    help='SPINDR split file paired with --spindr_lmdb.')
     ap.add_argument("--val_interval", type=int, default=5000,
-                    help="每隔多少步在 val 集上评估一次（需 --clean_split）")
+                    help='Validation interval in training steps; requires --clean_split.')
     args = ap.parse_args()
 
     local_rank = ddp_setup()

@@ -72,9 +72,8 @@ def main(a, b, out=None):
     lines = ['# 化学先验消融：withChem vs noChem（逐口袋配对）', '',
              f'> **两臂都有产出的口袋 n = {len(paired)}**（pocket_id 交集 {len(ids)}，'
              f'其中只 withChem 有 {len(only_a)} 个、只 noChem 有 {len(only_b)} 个）。',
-             '> 所有指标用同一个配对集合。Δ = withChem − noChem。'
-             ' 主指标 Tanimoto；类药性预期持平。',
-             '> 配对 t 假设 Δ 正态，逐口袋 Δ 重尾时以**符号检验**为准。', '',
+             '> Metrics use the same paired pocket set. Delta = withChem - noChem.',
+             '> Paired t statistics and two-sided sign-test P values are reported.', '',
              '| 指标 | withChem (mean±std) | noChem (mean±std) | Δ mean | Δ std | 配对t | 符号检验p | n更优/n |',
              '|---|---|---|---|---|---|---|---|']
 
@@ -113,17 +112,16 @@ def main(a, b, out=None):
         nz = [x for x in dt if abs(x) > 1e-9]
         better = sum(1 for x in nz if x > 0)
         sp = sign_test_p(better, len(nz))
-        verdict = ('配对 t 与符号检验都显著 ✓' if (abs(t) > 2 and sp < 0.05) else
-                   '符号检验显著、配对 t 未达（Δ 重尾，以符号检验为准）' if sp < 0.05 else
-                   '配对 t 显著、符号检验未达（少数口袋主导，慎报）' if abs(t) > 2 else
-                   '两个检验都未达显著')
+        verdict = ('Paired |t| > 2 and sign-test P < 0.05' if (abs(t) > 2 and sp < 0.05) else
+                   'Sign-test P < 0.05; paired |t| <= 2' if sp < 0.05 else
+                   'Paired |t| > 2; sign-test P >= 0.05' if abs(t) > 2 else
+                   'Paired |t| <= 2 and sign-test P >= 0.05')
         lines += ['', f'>>> Tanimoto: withChem 比 noChem 高 {md:+.3f}（相对 {rel:+.1f}%），'
                       f'配对 t={t:+.2f}，符号检验 p={sp:.3f}（{better}/{len(nz)} 个口袋更优，n={n}）。'
                       f' **{verdict}**']
 
     if only_a or only_b:
-        lines += ['', f'> ⚠ 覆盖率差异单独报，不要混进 Δ：只 withChem 有 {only_a}；只 noChem 有 {only_b}。'
-                      f' 差 {abs(len(only_a)-len(only_b))} 个口袋时基本是噪声，别当成"化学先验影响覆盖率"。']
+        lines += ['', f'> Unpaired productive pockets: withChem-only {only_a}; noChem-only {only_b}. Absolute count difference: {abs(len(only_a) - len(only_b))}.']
 
     txt = '\n'.join(lines) + '\n'
     if out:
@@ -134,7 +132,7 @@ def main(a, b, out=None):
                                                'noChem', 'delta', 'bigger_is_better'])
             w.writeheader()
             w.writerows(pairs_rows)
-        print(f'[ok] 逐口袋配对明细（画图用）: {pc}  共 {len(pairs_rows)} 行')
+        print(f'[ok] Paired pocket results: {pc}; rows: {len(pairs_rows)}')
     print(txt)
 
 
